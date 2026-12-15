@@ -69,6 +69,88 @@
                     3px 4px 0 rgba(26, 26, 26, 0.25);
             }
 
+            /* reparto: tarjetas con la figura del pecho para arriba */
+            .split-step {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 14px;
+                color: #202124;
+                margin-bottom: 8px;
+            }
+            .split-num {
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: #1a73e8;
+                color: #fff;
+                font-size: 12px;
+                font-weight: 500;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+            .split-card {
+                position: relative;
+                display: block;
+                width: 100%;
+                text-align: center;
+                border: 1px solid #dadce0;
+                border-radius: 12px;
+                padding: 8px 6px 6px;
+                background: #fff;
+                color: #9aa0a6;
+                transition:
+                    border-color 0.15s,
+                    background 0.15s;
+            }
+            .split-card.on {
+                border: 2px solid #1a73e8;
+                padding: 7px 5px 5px;
+                background: #f5f9ff;
+                color: #202124;
+            }
+            .split-card .bust {
+                position: relative;
+                display: block;
+                width: 100%;
+                aspect-ratio: 1.4;
+                overflow: hidden;
+            }
+            .split-card .bust img {
+                position: absolute;
+                width: 143%;
+                max-width: none;
+                left: -21.5%;
+                transition:
+                    filter 0.15s,
+                    opacity 0.15s;
+            }
+            .split-card:not(.on) .bust img {
+                filter: grayscale(1);
+                opacity: 0.45;
+            }
+            .split-check {
+                position: absolute;
+                top: 6px;
+                right: 6px;
+                z-index: 1;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                border: 1.5px solid #dadce0;
+                background: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #fff;
+            }
+            .split-card.on .split-check {
+                border: none;
+                background: #1a73e8;
+            }
+
             .chevron {
                 transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             }
@@ -369,30 +451,7 @@
                         <div
                             id="splitSection"
                             class="border border-outline rounded-lg p-3"
-                        >
-                            <p
-                                class="flex items-center gap-2 text-sm text-onsurface"
-                            >
-                                <span
-                                    class="material-symbols-outlined text-onsurfaceVariant"
-                                    style="font-size: 20px"
-                                    >call_split</span
-                                >
-                                <span id="splitTitle">¿Entre quiénes se divide?</span>
-                            </p>
-                            <p
-                                id="splitHint"
-                                class="text-xs text-onsurfaceVariant mt-1"
-                            >
-                                Partes de cada uno: pon 0 si no participa o
-                                más de 1 si cubre a alguien de fuera.
-                            </p>
-                            <div id="splitParts" class="mt-2 space-y-1"></div>
-                            <p
-                                id="splitPreview"
-                                class="text-xs text-onsurfaceVariant mt-2"
-                            ></p>
-                        </div>
+                        ></div>
 
                         <button
                             id="submitBtn"
@@ -587,29 +646,11 @@
                         />
                     </div>
 
-                    <div class="border border-outline rounded-lg p-3">
-                        <p
-                            class="flex items-center gap-2 text-sm text-onsurface"
-                        >
-                            <span
-                                class="material-symbols-outlined text-onsurfaceVariant"
-                                style="font-size: 20px"
-                                >call_split</span
-                            >
-                            <span id="expenseDetailSplitTitle"
-                                >¿Entre quiénes se divide?</span
-                            >
-                        </p>
-                        <div
-                            id="expenseDetailSplitParts"
-                            class="mt-2 space-y-1"
-                        ></div>
-                    </div>
+                    <div
+                        id="expenseDetailSplit"
+                        class="border border-outline rounded-lg p-3"
+                    ></div>
 
-                    <p
-                        id="expenseDetailComputed"
-                        class="text-sm text-onsurfaceVariant"
-                    ></p>
                 </div>
 
                 <div class="flex gap-2 mt-4">
@@ -802,16 +843,19 @@
                     name: "Angel",
                     img: "assets/angel.webp",
                     title: "Angel pagó",
+                    bustTop: "-4%",
                 },
                 Nelson: {
                     name: "Nelson",
                     img: "assets/nelson.webp",
                     title: "Nelson pagó",
+                    bustTop: "-3%",
                 },
                 Anais: {
                     name: "Anaís",
                     img: "assets/anais.webp",
                     title: "Anaís pagó",
+                    bustTop: "-24%",
                 },
             };
             const nameOf = (who) => (USERS[who] ? USERS[who].name : who);
@@ -944,36 +988,17 @@
             }
 
             const round2 = (n) => Math.round(n * 100) / 100;
-
-            // Reparte `amount` según las partes de cada persona. `fixed` es lo
-            // que el pagador ya cubrió de lo suyo (factura analizada): en ese
-            // caso el resto se reparte solo entre los demás.
-            // Devuelve { shares: {persona: lo que le debe al pagador}, debt }
-            // o null si el reparto no tiene sentido.
-            function computeShares(paidBy, amount, parts, fixed = null) {
-                const hasFixed = fixed != null && fixed > 0.005;
-                const counted = PEOPLE.filter(
-                    (p) => !(hasFixed && p === paidBy),
+            const toCents = (n) => Math.round(n * 100);
+            const parseEuro = (text) => {
+                const v = parseFloat(
+                    String(text).replace(/[\s€]/g, "").replace(",", "."),
                 );
-                const totalParts = counted.reduce(
-                    (sum, p) => sum + (parts[p] || 0),
-                    0,
-                );
-                const toSplit = hasFixed ? amount - fixed : amount;
-                if (toSplit < -0.005) return null;
-                if (totalParts <= 0) return hasFixed && toSplit < 0.005
-                    ? { shares: {}, debt: 0 }
-                    : null;
-                const perPart = toSplit / totalParts;
-                const shares = {};
-                let debt = 0;
-                for (const p of PEOPLE) {
-                    if (p === paidBy || !parts[p]) continue;
-                    shares[p] = round2(perPart * parts[p]);
-                    debt += shares[p];
-                }
-                return { shares, debt: round2(debt) };
-            }
+                return Number.isFinite(v) ? v : NaN;
+            };
+            const fmtInput = (n) =>
+                Number.isFinite(n) ? n.toFixed(2).replace(".", ",") : "";
+            const CHECK_SVG =
+                '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 
             // valor de la columna antigua `contribution` (solo Angel/Nelson:
             // positivo = Nelson le debe a Angel), por compatibilidad
@@ -1000,82 +1025,253 @@
             const recordOwed = (r) =>
                 recordDebts(r).reduce((sum, d) => sum + d.amount, 0);
 
-            // Partes y parte fija con las que abrir un registro para editarlo
-            // (los antiguos se traducen a partes).
-            function recordSplitState(r) {
-                if (r.split && r.split.parts) {
-                    return {
-                        parts: { ...emptyParts(), ...r.split.parts },
-                        fixed: r.split.fixed ?? null,
-                    };
+            // Cuánto le tocó a cada uno en un registro guardado (los antiguos
+            // se reconstruyen a partir de lo que cada uno debía).
+            function recordEditorState(r) {
+                let amounts;
+                if (r.split && r.split.amounts) {
+                    amounts = { ...r.split.amounts };
+                } else {
+                    amounts = {};
+                    let owed = 0;
+                    for (const d of recordDebts(r)) {
+                        amounts[d.from] = round2((amounts[d.from] || 0) + d.amount);
+                        owed += d.amount;
+                    }
+                    const own = round2(r.amount - owed);
+                    if (own > 0.005) amounts[r.paidBy] = own;
                 }
-                const parts = emptyParts();
-                if (r.split && r.split.shares) {
-                    for (const p of Object.keys(r.split.shares)) parts[p] = 1;
-                    return { parts, fixed: null };
-                }
-                const other = r.paidBy === "Angel" ? "Nelson" : "Angel";
-                if (r.splitPeople) {
-                    parts[r.paidBy] = r.splitPaidParts || 0;
-                    parts[other] = r.splitPeople - (r.splitPaidParts || 0);
-                    return { parts, fixed: null };
-                }
-                parts[other] = 1;
-                const payerShare = r.amount - Math.abs(r.contribution);
-                return { parts, fixed: payerShare > 0.005 ? payerShare : null };
+                const included = PEOPLE.filter((p) => p in amounts);
+                const cents = included.map((p) => toCents(amounts[p]));
+                const equal = Math.max(...cents) - Math.min(...cents) <= 1;
+                // si el reparto era irregular, se respetan los montos y quien
+                // pagó absorbe los cambios del total
+                const absorber = included.includes(r.paidBy)
+                    ? r.paidBy
+                    : included[0];
+                return {
+                    included,
+                    amounts,
+                    locked: equal ? [] : included.filter((p) => p !== absorber),
+                };
             }
 
-            function emptyParts() {
-                return Object.fromEntries(PEOPLE.map((p) => [p, 0]));
-            }
-
-            // Editor de partes por persona (formulario y diálogo de edición).
-            function renderPartsEditor(container, state, { payer, onChange }) {
-                container.innerHTML = PEOPLE.map((p) => {
-                    const u = USERS[p];
-                    const fixedNote =
-                        state.fixed != null && state.fixed > 0.005 && p === payer
-                            ? `<span class="text-xs text-onsurfaceVariant">ya cubrió ${fmtEuro(state.fixed)} (factura)</span>`
-                            : "";
-                    const stepper =
-                        fixedNote ||
-                        `<div class="flex items-center gap-1">
-                <button type="button" data-person="${p}" data-step="-1" class="w-8 h-8 rounded-full border border-outline flex items-center justify-center text-onsurfaceVariant hover:bg-bg transition" aria-label="Quitar parte a ${u.name}"><span class="material-symbols-outlined" style="font-size:18px">remove</span></button>
-                <span class="w-6 text-center text-sm font-medium">${state.parts[p] || 0}</span>
-                <button type="button" data-person="${p}" data-step="1" class="w-8 h-8 rounded-full border border-outline flex items-center justify-center text-onsurfaceVariant hover:bg-bg transition" aria-label="Sumar parte a ${u.name}"><span class="material-symbols-outlined" style="font-size:18px">add</span></button>
-              </div>`;
-                    const off = !(state.parts[p] > 0) && !fixedNote;
-                    return `<div class="flex items-center gap-3 py-1 ${off ? "opacity-50" : ""}">
-              <div class="w-8 h-8 rounded-full overflow-hidden bg-gblue-light shrink-0">
-                <img src="${u.img}" alt="" class="w-full h-full object-cover face-zoom">
-              </div>
-              <span class="flex-1 text-sm text-onsurface">${u.name}${p === payer ? ' <span class="text-xs text-onsurfaceVariant">(paga)</span>' : ""}</span>
-              ${stepper}
+            // Editor de reparto en dos pasos (formulario y diálogo de edición):
+            //  1. quiénes participan (tarjetas)
+            //  2. cuánto le toca a cada uno (por defecto, partes iguales; si
+            //     se cambia el monto de alguien, el resto se reparte solo
+            //     entre los que no se han tocado a mano)
+            function createSplitEditor(root, { getPayer, getTotal }) {
+                const s = { included: new Set(PEOPLE), amounts: {}, locked: [] };
+                root.innerHTML = `
+            <p class="split-step"><span class="split-num">1</span>¿Quiénes participan?</p>
+            <div class="js-cards grid grid-cols-3 gap-2"></div>
+            <p class="split-step mt-4" style="margin-bottom: 2px"><span class="split-num">2</span>¿Cuánto le toca a cada uno?</p>
+            <p class="text-xs text-onsurfaceVariant mb-2 ml-7">Si cambias un monto, el resto se reparte solo.</p>
+            <div class="js-amounts space-y-2"></div>
+            <div class="flex items-start justify-between gap-3 mt-3">
+              <p class="js-summary text-xs text-onsurfaceVariant"></p>
+              <button type="button" class="js-reset hidden shrink-0 text-xs font-medium text-gblue hover:underline">Partes iguales</button>
             </div>`;
-                }).join("");
-                hydrateIcons(container);
-                container.querySelectorAll("button[data-person]").forEach((btn) =>
-                    btn.addEventListener("click", () => {
-                        const p = btn.dataset.person;
-                        const next = Math.max(
-                            0,
-                            Math.min(20, (state.parts[p] || 0) + Number(btn.dataset.step)),
-                        );
-                        state.parts[p] = next;
-                        renderPartsEditor(container, state, { payer, onChange });
-                        if (onChange) onChange();
-                    }),
-                );
-            }
+                const cardsEl = root.querySelector(".js-cards");
+                const amountsEl = root.querySelector(".js-amounts");
+                const summaryEl = root.querySelector(".js-summary");
+                const resetBtn = root.querySelector(".js-reset");
+                const inc = () => PEOPLE.filter((p) => s.included.has(p));
 
-            function describeShares(result) {
-                const owed = Object.entries(result.shares).filter(
-                    ([, amt]) => amt > 0.005,
-                );
-                if (!owed.length) return "Nadie le debe nada por este gasto.";
-                return owed
-                    .map(([p, amt]) => `${nameOf(p)} debe ${fmtEuro(amt)}`)
-                    .join(" · ");
+                function recalc() {
+                    const total = toCents(getTotal() || 0);
+                    s.locked = s.locked.filter((p) => s.included.has(p));
+                    for (const p of PEOPLE)
+                        if (!s.included.has(p)) delete s.amounts[p];
+                    const free = inc().filter((p) => !s.locked.includes(p));
+                    const lockedSum = s.locked.reduce(
+                        (sum, p) => sum + (toCents(s.amounts[p]) || 0),
+                        0,
+                    );
+                    const rest = Math.max(total - lockedSum, 0);
+                    if (free.length) {
+                        const base = Math.floor(rest / free.length);
+                        const extra = rest - base * free.length;
+                        free.forEach((p, i) => {
+                            s.amounts[p] = (base + (i < extra ? 1 : 0)) / 100;
+                        });
+                    }
+                }
+
+                function result() {
+                    const total = getTotal();
+                    if (!total || total <= 0) return { empty: true };
+                    const people = inc();
+                    if (!people.length)
+                        return { error: "Elige al menos a una persona." };
+                    if (people.some((p) => !(s.amounts[p] >= 0)))
+                        return { error: "Revisa los montos: hay alguno vacío o negativo." };
+                    const sum = people.reduce((t, p) => t + toCents(s.amounts[p]), 0);
+                    if (sum !== toCents(total))
+                        return {
+                            error: `Los montos suman ${fmtEuro(sum / 100)}, pero el total es ${fmtEuro(total)}.`,
+                        };
+                    const payer = getPayer();
+                    const shares = {};
+                    let debt = 0;
+                    for (const p of people) {
+                        if (p === payer || !(s.amounts[p] > 0)) continue;
+                        shares[p] = round2(s.amounts[p]);
+                        debt += shares[p];
+                    }
+                    if (!Object.keys(shares).length)
+                        return { error: "Solo participa quien paga: nadie debería nada." };
+                    const amounts = {};
+                    for (const p of people) amounts[p] = round2(s.amounts[p]);
+                    return { shares, debt: round2(debt), amounts };
+                }
+
+                function updateSummary() {
+                    const r = result();
+                    resetBtn.classList.toggle("hidden", !s.locked.length);
+                    if (r.empty) {
+                        summaryEl.textContent = "Escribe el monto total para ver el reparto.";
+                        summaryEl.className = "js-summary text-xs text-onsurfaceVariant";
+                        return;
+                    }
+                    if (r.error) {
+                        summaryEl.textContent = r.error;
+                        summaryEl.className = "js-summary text-xs text-gred";
+                        return;
+                    }
+                    const payer = getPayer();
+                    const verb =
+                        payer === currentUser ? "te debe" : `le debe a ${nameOf(payer)}`;
+                    summaryEl.innerHTML = Object.entries(r.shares)
+                        .map(
+                            ([p, amt]) =>
+                                `${nameOf(p)} ${verb} <b class="font-medium text-onsurface whitespace-nowrap">${fmtEuro(amt)}</b>`,
+                        )
+                        .join(" · ");
+                    summaryEl.className = "js-summary text-xs text-onsurfaceVariant";
+                }
+
+                function renderCards() {
+                    const payer = getPayer();
+                    cardsEl.innerHTML = PEOPLE.map((p) => {
+                        const u = USERS[p];
+                        const on = s.included.has(p);
+                        return `<button type="button" data-person="${p}" aria-pressed="${on}" class="split-card ${on ? "on" : ""}">
+                <span class="split-check">${on ? CHECK_SVG : ""}</span>
+                <span class="bust"><img src="${u.img}" alt="" style="top:${u.bustTop}"></span>
+                <span class="block text-sm font-medium mt-1">${u.name}</span>
+                <span class="block text-[10px] uppercase tracking-wide text-onsurfaceVariant h-3.5">${p === payer ? "paga" : ""}</span>
+              </button>`;
+                    }).join("");
+                    cardsEl.querySelectorAll("button[data-person]").forEach((btn) =>
+                        btn.addEventListener("click", () => {
+                            const p = btn.dataset.person;
+                            if (s.included.has(p)) s.included.delete(p);
+                            else s.included.add(p);
+                            s.locked = s.locked.filter((x) => x !== p);
+                            recalc();
+                            render();
+                        }),
+                    );
+                }
+
+                function renderAmounts() {
+                    const payer = getPayer();
+                    const people = inc();
+                    if (!people.length) {
+                        amountsEl.innerHTML = `<p class="text-xs text-onsurfaceVariant">Toca a alguien arriba para incluirlo.</p>`;
+                        return;
+                    }
+                    amountsEl.innerHTML = people
+                        .map(
+                            (p) => `<label class="flex items-center gap-3">
+                <span class="flex-1 text-sm text-onsurface">${USERS[p].name}${p === payer ? ' <span class="text-xs text-onsurfaceVariant">(paga)</span>' : ""}</span>
+                <span class="relative w-32 shrink-0">
+                  <input data-person="${p}" type="text" inputmode="decimal" autocomplete="off" aria-label="Monto de ${USERS[p].name}"
+                    class="w-full rounded-lg border border-outline pl-3 pr-7 py-2 text-sm text-right focus:outline-none focus:border-gblue focus:ring-2 focus:ring-gblue-light">
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-onsurfaceVariant pointer-events-none">€</span>
+                </span>
+              </label>`,
+                        )
+                        .join("");
+                    amountsEl.querySelectorAll("input[data-person]").forEach((input) => {
+                        input.addEventListener("input", () => onAmountInput(input));
+                        input.addEventListener("blur", () => syncInputs());
+                        input.addEventListener("focus", () => input.select());
+                    });
+                    syncInputs();
+                }
+
+                // pinta los montos; los calculados solos se ven más suaves
+                function syncInputs(except = null) {
+                    amountsEl.querySelectorAll("input[data-person]").forEach((input) => {
+                        const p = input.dataset.person;
+                        const hasTotal = getTotal() > 0;
+                        if (input !== except)
+                            input.value = hasTotal ? fmtInput(s.amounts[p]) : "";
+                        const manual = s.locked.includes(p);
+                        input.classList.toggle("font-medium", manual);
+                        input.classList.toggle("text-onsurface", manual);
+                        input.classList.toggle("text-onsurfaceVariant", !manual);
+                    });
+                }
+
+                function onAmountInput(input) {
+                    const p = input.dataset.person;
+                    s.amounts[p] = parseEuro(input.value);
+                    s.locked = s.locked.filter((x) => x !== p).concat(p);
+                    // siempre queda alguien que absorba la diferencia
+                    const people = inc();
+                    if (people.length > 1 && people.every((x) => s.locked.includes(x)))
+                        s.locked.shift();
+                    if (Number.isFinite(s.amounts[p])) recalc();
+                    syncInputs(input);
+                    updateSummary();
+                }
+
+                function render() {
+                    renderCards();
+                    renderAmounts();
+                    updateSummary();
+                }
+
+                resetBtn.addEventListener("click", () => {
+                    s.locked = [];
+                    recalc();
+                    render();
+                });
+
+                return {
+                    // vuelve a calcular cuando cambia el total o quien paga
+                    refresh() {
+                        recalc();
+                        render();
+                    },
+                    reset(included = PEOPLE) {
+                        s.included = new Set(included);
+                        s.amounts = {};
+                        s.locked = [];
+                        recalc();
+                        render();
+                    },
+                    set({ included, amounts, locked }) {
+                        s.included = new Set(included);
+                        s.amounts = { ...amounts };
+                        s.locked = [...locked];
+                        recalc();
+                        render();
+                    },
+                    // fija lo que le toca a una persona (factura analizada)
+                    fix(person, amount) {
+                        s.included.add(person);
+                        s.amounts[person] = round2(amount);
+                        s.locked = [person];
+                        recalc();
+                        render();
+                    },
+                    result,
+                };
             }
 
             let recordsEtag = null;
@@ -1321,14 +1517,16 @@
             }
 
             let expenseDetailRecordId = null;
-            let expenseDetailState = null; // { parts, fixed }
+            let expenseDetailEditor = null;
+
+            function expenseDetailRecord() {
+                return records.find((r) => r.id === expenseDetailRecordId);
+            }
 
             function openExpenseDetail(id) {
                 const record = records.find((r) => r.id === id);
                 if (!record) return;
-
                 expenseDetailRecordId = id;
-                expenseDetailState = recordSplitState(record);
 
                 const dateStr = new Date(record.date).toLocaleDateString(
                     "es-ES",
@@ -1342,15 +1540,21 @@
                 document.getElementById("expenseDetailAmount").value =
                     record.amount;
 
-                renderPartsEditor(
-                    document.getElementById("expenseDetailSplitParts"),
-                    expenseDetailState,
-                    {
-                        payer: record.paidBy,
-                        onChange: updateExpenseDetailComputed,
-                    },
-                );
-                updateExpenseDetailComputed();
+                if (!expenseDetailEditor)
+                    expenseDetailEditor = createSplitEditor(
+                        document.getElementById("expenseDetailSplit"),
+                        {
+                            getPayer: () => {
+                                const r = expenseDetailRecord();
+                                return r ? r.paidBy : null;
+                            },
+                            getTotal: () =>
+                                parseFloat(
+                                    document.getElementById("expenseDetailAmount").value,
+                                ),
+                        },
+                    );
+                expenseDetailEditor.set(recordEditorState(record));
 
                 const overlay = document.getElementById(
                     "expenseDetailOverlay",
@@ -1361,45 +1565,11 @@
 
             function closeExpenseDetail() {
                 expenseDetailRecordId = null;
-                expenseDetailState = null;
                 const overlay = document.getElementById(
                     "expenseDetailOverlay",
                 );
                 overlay.classList.add("hidden");
                 overlay.classList.remove("flex");
-            }
-
-            function expenseDetailResult() {
-                const record = records.find(
-                    (r) => r.id === expenseDetailRecordId,
-                );
-                if (!record || !expenseDetailState) return null;
-                const amount = parseFloat(
-                    document.getElementById("expenseDetailAmount").value,
-                );
-                if (!amount || amount <= 0) return { record, amount, result: null };
-                const result = computeShares(
-                    record.paidBy,
-                    amount,
-                    expenseDetailState.parts,
-                    expenseDetailState.fixed,
-                );
-                return { record, amount, result };
-            }
-
-            // vista previa de cómo queda la deuda antes de guardar
-            function updateExpenseDetailComputed() {
-                const computedEl = document.getElementById(
-                    "expenseDetailComputed",
-                );
-                const state = expenseDetailResult();
-                if (!state || !state.amount || state.amount <= 0) {
-                    computedEl.textContent = "";
-                    return;
-                }
-                computedEl.textContent = state.result
-                    ? describeShares(state.result)
-                    : "Revisa las partes: alguien tiene que participar.";
             }
 
             // Bloquea un botón mientras se ejecuta una acción asíncrona para
@@ -1422,15 +1592,18 @@
             }
 
             async function saveExpenseEdit() {
-                const state = expenseDetailResult();
-                if (!state) return;
-                const { record, amount, result } = state;
+                const record = expenseDetailRecord();
+                if (!record || !expenseDetailEditor) return;
                 const description = document
                     .getElementById("expenseDetailDescription")
                     .value.trim();
+                const amount = parseFloat(
+                    document.getElementById("expenseDetailAmount").value,
+                );
                 if (!description || !amount || amount <= 0) return;
-                if (!result) {
-                    alert("Revisa las partes: alguien tiene que participar en el gasto.");
+                const result = expenseDetailEditor.result();
+                if (!result.shares) {
+                    alert(result.error || "Revisa el reparto.");
                     return;
                 }
 
@@ -1448,8 +1621,7 @@
                             split_people: null,
                             split_paid_parts: null,
                             split: {
-                                parts: expenseDetailState.parts,
-                                fixed: expenseDetailState.fixed,
+                                amounts: result.amounts,
                                 shares: result.shares,
                             },
                         },
@@ -1466,46 +1638,7 @@
             }
 
             // reparto del formulario de "Agregar un gasto"
-            const formSplit = { parts: defaultParts(), fixed: null };
-            function defaultParts() {
-                return Object.fromEntries(PEOPLE.map((p) => [p, 1]));
-            }
-
-            function formAmount() {
-                return parseFloat(document.getElementById("amount").value);
-            }
-
-            function renderFormSplit() {
-                formSplit.fixed = receiptOverride ? receiptOverride.mine : null;
-                document.getElementById("splitTitle").textContent =
-                    receiptOverride
-                        ? "El resto de la factura se divide entre"
-                        : "¿Entre quiénes se divide?";
-                renderPartsEditor(
-                    document.getElementById("splitParts"),
-                    formSplit,
-                    { payer: currentUser, onChange: updateFormSplitPreview },
-                );
-                updateFormSplitPreview();
-            }
-
-            function updateFormSplitPreview() {
-                const el = document.getElementById("splitPreview");
-                const amount = formAmount();
-                if (!amount || amount <= 0) {
-                    el.textContent = "";
-                    return;
-                }
-                const result = computeShares(
-                    currentUser,
-                    amount,
-                    formSplit.parts,
-                    formSplit.fixed,
-                );
-                el.textContent = result
-                    ? describeShares(result)
-                    : "Alguien tiene que participar en el gasto.";
-            }
+            let formSplit = null;
 
             async function initApp() {
                 document.getElementById("switcher").classList.add("hidden");
@@ -1523,10 +1656,18 @@
                 document
                     .getElementById("logoutLink")
                     .addEventListener("click", forgetLocalData);
-                renderFormSplit();
+                formSplit = createSplitEditor(
+                    document.getElementById("splitSection"),
+                    {
+                        getPayer: () => currentUser,
+                        getTotal: () =>
+                            parseFloat(document.getElementById("amount").value),
+                    },
+                );
+                formSplit.reset();
                 document
                     .getElementById("amount")
-                    .addEventListener("input", updateFormSplitPreview);
+                    .addEventListener("input", () => formSplit.refresh());
 
                 document
                     .getElementById("heroBtn")
@@ -1579,23 +1720,13 @@
 
                         if (!description || !amount || amount <= 0) return;
 
-                        const result = computeShares(
-                            currentUser,
-                            amount,
-                            formSplit.parts,
-                            formSplit.fixed,
-                        );
-                        if (!result) {
-                            alert(
-                                receiptOverride
-                                    ? "Revisa la factura: lo tuyo no puede superar el total, y alguien más tiene que participar."
-                                    : "Revisa las partes: alguien tiene que participar en el gasto.",
-                            );
+                        const result = formSplit.result();
+                        if (!result.shares) {
+                            alert(result.error || "Revisa el reparto.");
                             return;
                         }
                         const split = {
-                            parts: { ...formSplit.parts },
-                            fixed: formSplit.fixed,
+                            amounts: result.amounts,
                             shares: result.shares,
                         };
 
@@ -1643,7 +1774,6 @@
                         });
 
                         e.target.reset();
-                        formSplit.parts = defaultParts();
                         clearReceiptOverride();
                         document.getElementById("description").focus();
                     });
@@ -1707,7 +1837,9 @@
 
                 document
                     .getElementById("expenseDetailAmount")
-                    .addEventListener("input", updateExpenseDetailComputed);
+                    .addEventListener("input", () => {
+                        if (expenseDetailEditor) expenseDetailEditor.refresh();
+                    });
                 document
                     .getElementById("expenseDetailCancelBtn")
                     .addEventListener("click", closeExpenseDetail);
@@ -1771,7 +1903,7 @@
                             amount,
                             paid_by: debtor,
                             contribution: legacyContribution(debtor, shares),
-                            split: { parts: null, fixed: null, shares },
+                            split: { shares },
                         },
                     });
                 } catch (err) {
@@ -2356,7 +2488,7 @@
                 receiptOverride = { total, mine, debt };
 
                 document.getElementById("amount").value = total.toFixed(2);
-                renderFormSplit();
+                formSplit.fix(currentUser, mine);
 
                 const banner = document.getElementById(
                     "receiptAppliedBanner",
@@ -2385,7 +2517,7 @@
                 );
                 banner.classList.add("hidden");
                 banner.classList.remove("flex");
-                renderFormSplit();
+                if (formSplit) formSplit.reset();
             }
 
             let hideTimeout = null;

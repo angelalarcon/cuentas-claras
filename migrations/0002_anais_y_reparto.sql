@@ -12,7 +12,7 @@ CREATE TABLE records_new (
   contribution REAL NOT NULL,
   split_people INTEGER,
   split_paid_parts INTEGER,
-  -- {"parts":{"Angel":1,...},"fixed":null,"shares":{"Nelson":10.5,...}}:
+  -- {"amounts":{"Angel":10,...},"shares":{"Nelson":10,...}}:
   -- shares = lo que cada persona le debe a paid_by por este registro
   split TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))

@@ -74,7 +74,8 @@ function validate(body, { partial = false } = {}) {
   return null;
 }
 
-// split = { parts: {persona: n}, fixed: número|null, shares: {persona: €} }
+// split = { amounts: {persona: lo que le tocaba}, shares: {persona: lo que le
+// debe a quien pagó} } (los de antes guardaban parts/fixed en vez de amounts)
 function validateSplit(split) {
   if (typeof split !== "object" || Array.isArray(split)) return "split inválido";
   const okMap = (m, check) =>
@@ -85,6 +86,9 @@ function validateSplit(split) {
   if (split.parts !== undefined && split.parts !== null &&
       !okMap(split.parts, (v) => isPosInt(v) && v <= 100))
     return "split.parts inválido";
+  if (split.amounts !== undefined && split.amounts !== null &&
+      !okMap(split.amounts, (v) => typeof v === "number" && v >= 0 && v <= 1e7))
+    return "split.amounts inválido";
   if (split.fixed !== undefined && split.fixed !== null &&
       !(typeof split.fixed === "number" && split.fixed >= 0 && split.fixed <= 1e7))
     return "split.fixed inválido";
@@ -94,8 +98,8 @@ function validateSplit(split) {
 const splitText = (split) =>
   split
     ? JSON.stringify({
-        parts: split.parts ?? null,
-        fixed: split.fixed ?? null,
+        ...(split.amounts ? { amounts: split.amounts } : {}),
+        ...(split.parts ? { parts: split.parts, fixed: split.fixed ?? null } : {}),
         shares: split.shares,
       })
     : null;

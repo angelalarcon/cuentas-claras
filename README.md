@@ -36,9 +36,6 @@ npm run db:migrate # aplica migraciones nuevas a la base de datos remota
 Para desarrollo local crea `.dev.vars` con `DEV_USER=Angel` (solo vale en
 `localhost`) y `SESSION_SECRET=lo-que-sea`.
 
-El avatar de Anaís sale de `scripts/anais-avatar.svg`
-(`node scripts/render-avatar.mjs` lo convierte en `public/assets/anais.webp`).
-
 `wrangler` necesita `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` (o `wrangler login`).
 
 URL: https://cuentas-claras.angelalarcon-aa.workers.dev/?user=angel

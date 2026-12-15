@@ -1206,9 +1206,9 @@
                 const getPayer = () => s.payer;
                 const n = (i) => i + stepOffset;
                 root.innerHTML = `
-            <p class="step-label"><span class="step-num">${n(1)}</span>¿Quién pagó?</p>
-            ${stage ? `<p class="text-sm text-onsurfaceVariant mb-1">Pagó <b class="js-payer-name font-medium text-onsurface"></b></p>` : `<div class="js-payer-chips flex gap-2"></div>`}
-            <p class="step-label mt-5"><span class="step-num">${n(2)}</span>¿Entre quiénes?
+            ${stage ? "" : `<p class="step-label"><span class="step-num">${n(1)}</span>¿Quién pagó?</p>
+            <div class="js-payer-chips flex gap-2"></div>`}
+            <p class="step-label ${stage ? "" : "mt-5"}"><span class="step-num">${stage ? n(1) : n(2)}</span>¿Entre quiénes?
               <button type="button" class="js-reset hidden ml-auto text-xs font-medium text-gblue hover:underline">Partes iguales</button></p>
             <div class="js-cards grid grid-cols-3 gap-2.5"></div>`;
                 const cardsEl = root.querySelector(".js-cards");
@@ -1312,7 +1312,6 @@
                 // la tarjeta: en el personaje de quien pagó (stage) o en su ficha
                 function renderPayer(landed = false) {
                     if (stage) {
-                        root.querySelector(".js-payer-name").textContent = nameOf(s.payer);
                         stage.update(s.payer, s.included, landed);
                         return;
                     }

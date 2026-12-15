@@ -23,7 +23,7 @@
     // https://cuentas-claras.angelalarcon-aa.workers.dev/auth/callback como
     // URI de redirección autorizado. SESSION_SECRET va como secreto:
     // npx wrangler secret put SESSION_SECRET
-    "GOOGLE_CLIENT_ID": "",
+    "GOOGLE_CLIENT_ID": "198610025294-sgbbsmnrssqehojotntqag59bd8uo2ga.apps.googleusercontent.com",
     // únicas cuentas de Google que pueden entrar, y quién es cada una
     "ALLOWED_USERS": {
       "angelalarcon.aa@gmail.com": "Angel",

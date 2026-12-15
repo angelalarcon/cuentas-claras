@@ -113,19 +113,19 @@
             .step-label {
                 display: flex;
                 align-items: center;
-                gap: 8px;
-                font-size: 14px;
+                gap: 10px;
+                font-size: 19px;
                 font-weight: 500;
                 color: #202124;
                 margin-bottom: 8px;
             }
             .step-num {
-                width: 22px;
-                height: 22px;
+                width: 28px;
+                height: 28px;
                 border-radius: 50%;
                 background: #1a73e8;
                 color: #fff;
-                font-size: 12px;
+                font-size: 14px;
                 font-weight: 500;
                 display: inline-flex;
                 align-items: center;
@@ -1206,13 +1206,11 @@
                 const getPayer = () => s.payer;
                 const n = (i) => i + stepOffset;
                 root.innerHTML = `
-            <p class="step-label"><span class="step-num">${n(1)}</span>¿Quién pagó?
-              <span class="step-hint ml-auto">${stage ? "Arrastra la tarjeta hasta su personaje" : "Arrastra o toca"}</span></p>
-            ${stage ? `<p class="text-sm text-onsurfaceVariant mb-1">Pagó <b class="js-payer-name font-medium text-onsurface"></b> <span class="text-xs">· la tarjeta está abajo, encima de su cabeza</span></p>` : `<div class="js-payer-chips flex gap-2"></div>`}
+            <p class="step-label"><span class="step-num">${n(1)}</span>¿Quién pagó?</p>
+            ${stage ? `<p class="text-sm text-onsurfaceVariant mb-1">Pagó <b class="js-payer-name font-medium text-onsurface"></b></p>` : `<div class="js-payer-chips flex gap-2"></div>`}
             <p class="step-label mt-5"><span class="step-num">${n(2)}</span>¿Entre quiénes?
               <button type="button" class="js-reset hidden ml-auto text-xs font-medium text-gblue hover:underline">Partes iguales</button></p>
-            <div class="js-cards grid grid-cols-3 gap-2.5"></div>
-            <p class="text-xs text-onsurfaceVariant mt-2">Toca a alguien para incluirlo o quitarlo. Si cambias un monto, el resto se reparte solo.</p>`;
+            <div class="js-cards grid grid-cols-3 gap-2.5"></div>`;
                 const cardsEl = root.querySelector(".js-cards");
                 const resetBtn = root.querySelector(".js-reset");
                 const chipsEl = root.querySelector(".js-payer-chips");
@@ -1291,7 +1289,7 @@
                     resetBtn.classList.toggle("hidden", !s.locked.length);
                     if (!summaryEl) return;
                     if (r.empty) {
-                        summaryEl.textContent = "Escribe cuánto fue para ver el reparto.";
+                        summaryEl.textContent = "";
                         summaryEl.className = "text-sm text-onsurfaceVariant";
                         return;
                     }

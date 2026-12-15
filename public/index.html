@@ -131,6 +131,57 @@
                 filter: grayscale(1);
                 opacity: 0.45;
             }
+            .payer-pill {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                padding: 6px 12px 6px 8px;
+                border: 1px solid #dadce0;
+                border-radius: 999px;
+                background: #fff;
+                transition: background 0.15s;
+            }
+            .payer-pill:hover {
+                background: #f1f3f4;
+            }
+            .payer-card {
+                flex-shrink: 0;
+                transform: rotate(-8deg);
+                transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            .payer-pill:hover .payer-card,
+            .payer-pill[aria-expanded="true"] .payer-card {
+                transform: rotate(6deg) scale(1.12);
+            }
+            .payer-option {
+                display: block;
+                width: 100%;
+                text-align: center;
+                border: 1px solid #dadce0;
+                border-radius: 12px;
+                padding: 6px 4px 5px;
+                background: #fff;
+                color: #3c4043;
+            }
+            .payer-option.on {
+                border: 2px solid #e8458b;
+                padding: 5px 3px 4px;
+                background: #fdf2f7;
+            }
+            .payer-option .bust {
+                position: relative;
+                display: block;
+                width: 100%;
+                aspect-ratio: 1.4;
+                overflow: hidden;
+            }
+            .payer-option .bust img {
+                position: absolute;
+                width: 143%;
+                max-width: none;
+                left: -21.5%;
+            }
             .split-check {
                 position: absolute;
                 top: 6px;
@@ -997,6 +1048,17 @@
             };
             const fmtInput = (n) =>
                 Number.isFinite(n) ? n.toFixed(2).replace(".", ",") : "";
+            // tarjeta de crédito ilustrada para elegir quién pagó
+            const CARD_SVG = `<svg class="payer-card" viewBox="0 0 40 28" width="34" height="24" aria-hidden="true">
+              <defs><linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset=".55" stop-color="#e8458b"/><stop offset="1" stop-color="#ffb13b"/></linearGradient></defs>
+              <rect x="1" y="1" width="38" height="26" rx="5" fill="url(#cardGrad)" stroke="#2b2b2b" stroke-width="1.5"/>
+              <rect x="1" y="6" width="38" height="4" fill="#2b2b2b" opacity=".75"/>
+              <rect x="6" y="13" width="8" height="6" rx="1.5" fill="#ffd966" stroke="#a87b26" stroke-width="1"/>
+              <path d="M8.5 13v6M6 16h8" stroke="#a87b26" stroke-width=".8"/>
+              <circle cx="28" cy="20" r="3.2" fill="#ffffff" opacity=".85"/><circle cx="32" cy="20" r="3.2" fill="#ffd966" opacity=".9"/>
+              <path d="M33 11.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#fff"/>
+            </svg>`;
+            const MINI_CARD_SVG = `<svg viewBox="0 0 40 28" width="14" height="10" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="5" fill="#e8458b" stroke="#2b2b2b" stroke-width="2"/><rect x="1" y="6" width="38" height="5" fill="#2b2b2b" opacity=".75"/><rect x="6" y="14" width="9" height="7" rx="1.5" fill="#ffd966"/></svg>`;
             const CHECK_SVG =
                 '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 
@@ -1050,10 +1112,31 @@
                     ? r.paidBy
                     : included[0];
                 return {
+                    payer: r.paidBy,
                     included,
                     amounts,
                     locked: equal ? [] : included.filter((p) => p !== absorber),
                 };
+            }
+
+            // Combinación de participantes que más se ha usado cuando paga
+            // `payer` (en empate, la más reciente). Sin historial: los tres.
+            function frequentSelection(payer) {
+                const counts = new Map();
+                records.forEach((r, i) => {
+                    if (r.type !== "expense" || r.paidBy !== payer) return;
+                    const key = recordEditorState(r).included.join(",");
+                    if (!key) return;
+                    const c = counts.get(key) || { n: 0, last: -1 };
+                    c.n++;
+                    c.last = i;
+                    counts.set(key, c);
+                });
+                let best = null;
+                for (const [key, c] of counts)
+                    if (!best || c.n > best.n || (c.n === best.n && c.last > best.last))
+                        best = { key, ...c };
+                return best ? best.key.split(",") : PEOPLE;
             }
 
             // Editor de reparto en dos pasos (formulario y diálogo de edición):
@@ -1061,10 +1144,26 @@
             //  2. cuánto le toca a cada uno (por defecto, partes iguales; si
             //     se cambia el monto de alguien, el resto se reparte solo
             //     entre los que no se han tocado a mano)
-            function createSplitEditor(root, { getPayer, getTotal }) {
-                const s = { included: new Set(PEOPLE), amounts: {}, locked: [] };
+            function createSplitEditor(
+                root,
+                { payer, getTotal, defaultSelection = null, onPayerChange = null },
+            ) {
+                const s = {
+                    payer,
+                    included: new Set(PEOPLE),
+                    amounts: {},
+                    locked: [],
+                    touched: false, // se tocó a mano quién participa o algún monto
+                };
+                const getPayer = () => s.payer;
                 root.innerHTML = `
-            <p class="split-step"><span class="split-num">1</span>¿Quiénes participan?</p>
+            <button type="button" class="js-payer payer-pill" aria-expanded="false">
+              ${CARD_SVG}
+              <span class="text-sm text-onsurface">Pagó <b class="js-payer-name font-medium"></b></span>
+              <span class="text-xs font-medium text-gblue ml-auto">Cambiar</span>
+            </button>
+            <div class="js-payer-menu hidden grid grid-cols-3 gap-2 mt-2"></div>
+            <p class="split-step mt-4"><span class="split-num">1</span>¿Quiénes participan?</p>
             <div class="js-cards grid grid-cols-3 gap-2"></div>
             <p class="split-step mt-4" style="margin-bottom: 2px"><span class="split-num">2</span>¿Cuánto le toca a cada uno?</p>
             <p class="text-xs text-onsurfaceVariant mb-2 ml-7">Si cambias un monto, el resto se reparte solo.</p>
@@ -1077,7 +1176,53 @@
                 const amountsEl = root.querySelector(".js-amounts");
                 const summaryEl = root.querySelector(".js-summary");
                 const resetBtn = root.querySelector(".js-reset");
+                const payerBtn = root.querySelector(".js-payer");
+                const payerMenu = root.querySelector(".js-payer-menu");
                 const inc = () => PEOPLE.filter((p) => s.included.has(p));
+
+                function applyDefaultSelection() {
+                    s.included = new Set(
+                        defaultSelection ? defaultSelection(s.payer) : PEOPLE,
+                    );
+                    s.amounts = {};
+                    s.locked = [];
+                    s.touched = false;
+                }
+
+                function renderPayer() {
+                    root.querySelector(".js-payer-name").textContent = nameOf(s.payer);
+                    payerMenu.innerHTML = PEOPLE.map(
+                        (p) => `<button type="button" data-payer="${p}" class="payer-option ${p === s.payer ? "on" : ""}">
+                <span class="bust"><img src="${USERS[p].img}" alt="" style="top:${USERS[p].bustTop}"></span>
+                <span class="block text-xs font-medium mt-1">${USERS[p].name}</span>
+              </button>`,
+                    ).join("");
+                    payerMenu.querySelectorAll("button[data-payer]").forEach((btn) =>
+                        btn.addEventListener("click", () => {
+                            togglePayerMenu(false);
+                            setPayer(btn.dataset.payer);
+                        }),
+                    );
+                }
+
+                function togglePayerMenu(open) {
+                    payerMenu.classList.toggle("hidden", !open);
+                    payerBtn.setAttribute("aria-expanded", String(open));
+                }
+
+                function setPayer(p) {
+                    if (p === s.payer) return;
+                    s.payer = p;
+                    // si no se ha tocado nada, se usa lo habitual de quien paga
+                    if (!s.touched && defaultSelection) applyDefaultSelection();
+                    recalc();
+                    render();
+                    if (onPayerChange) onPayerChange(p);
+                }
+
+                payerBtn.addEventListener("click", () =>
+                    togglePayerMenu(payerMenu.classList.contains("hidden")),
+                );
 
                 function recalc() {
                     const total = toCents(getTotal() || 0);
@@ -1124,7 +1269,7 @@
                         return { error: "Solo participa quien paga: nadie debería nada." };
                     const amounts = {};
                     for (const p of people) amounts[p] = round2(s.amounts[p]);
-                    return { shares, debt: round2(debt), amounts };
+                    return { shares, debt: round2(debt), amounts, payer: s.payer };
                 }
 
                 function updateSummary() {
@@ -1161,12 +1306,13 @@
                 <span class="split-check">${on ? CHECK_SVG : ""}</span>
                 <span class="bust"><img src="${u.img}" alt="" style="top:${u.bustTop}"></span>
                 <span class="block text-sm font-medium mt-1">${u.name}</span>
-                <span class="block text-[10px] uppercase tracking-wide text-onsurfaceVariant h-3.5">${p === payer ? "paga" : ""}</span>
+                <span class="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wide text-onsurfaceVariant h-3.5">${p === payer ? `${MINI_CARD_SVG} pagó` : ""}</span>
               </button>`;
                     }).join("");
                     cardsEl.querySelectorAll("button[data-person]").forEach((btn) =>
                         btn.addEventListener("click", () => {
                             const p = btn.dataset.person;
+                            s.touched = true;
                             if (s.included.has(p)) s.included.delete(p);
                             else s.included.add(p);
                             s.locked = s.locked.filter((x) => x !== p);
@@ -1186,7 +1332,7 @@
                     amountsEl.innerHTML = people
                         .map(
                             (p) => `<label class="flex items-center gap-3">
-                <span class="flex-1 text-sm text-onsurface">${USERS[p].name}${p === payer ? ' <span class="text-xs text-onsurfaceVariant">(paga)</span>' : ""}</span>
+                <span class="flex-1 text-sm text-onsurface">${USERS[p].name}${p === payer ? ' <span class="text-xs text-onsurfaceVariant">(pagó)</span>' : ""}</span>
                 <span class="relative w-32 shrink-0">
                   <input data-person="${p}" type="text" inputmode="decimal" autocomplete="off" aria-label="Monto de ${USERS[p].name}"
                     class="w-full rounded-lg border border-outline pl-3 pr-7 py-2 text-sm text-right focus:outline-none focus:border-gblue focus:ring-2 focus:ring-gblue-light">
@@ -1219,6 +1365,7 @@
 
                 function onAmountInput(input) {
                     const p = input.dataset.person;
+                    s.touched = true;
                     s.amounts[p] = parseEuro(input.value);
                     s.locked = s.locked.filter((x) => x !== p).concat(p);
                     // siempre queda alguien que absorba la diferencia
@@ -1231,6 +1378,7 @@
                 }
 
                 function render() {
+                    renderPayer();
                     renderCards();
                     renderAmounts();
                     updateSummary();
@@ -1243,22 +1391,27 @@
                 });
 
                 return {
-                    // vuelve a calcular cuando cambia el total o quien paga
+                    // vuelve a calcular cuando cambia el total
                     refresh() {
                         recalc();
                         render();
                     },
-                    reset(included = PEOPLE) {
-                        s.included = new Set(included);
-                        s.amounts = {};
-                        s.locked = [];
+                    // formulario nuevo: quien paga y su selección habitual
+                    reset(newPayer = s.payer) {
+                        s.payer = newPayer;
+                        applyDefaultSelection();
+                        togglePayerMenu(false);
                         recalc();
                         render();
+                        if (onPayerChange) onPayerChange(s.payer);
                     },
-                    set({ included, amounts, locked }) {
+                    set({ payer: p, included, amounts, locked }) {
+                        s.payer = p;
                         s.included = new Set(included);
                         s.amounts = { ...amounts };
                         s.locked = [...locked];
+                        s.touched = true;
+                        togglePayerMenu(false);
                         recalc();
                         render();
                     },
@@ -1267,9 +1420,11 @@
                         s.included.add(person);
                         s.amounts[person] = round2(amount);
                         s.locked = [person];
+                        s.touched = true;
                         recalc();
                         render();
                     },
+                    payer: () => s.payer,
                     result,
                 };
             }
@@ -1544,10 +1699,7 @@
                     expenseDetailEditor = createSplitEditor(
                         document.getElementById("expenseDetailSplit"),
                         {
-                            getPayer: () => {
-                                const r = expenseDetailRecord();
-                                return r ? r.paidBy : null;
-                            },
+                            payer: record.paidBy,
                             getTotal: () =>
                                 parseFloat(
                                     document.getElementById("expenseDetailAmount").value,
@@ -1614,8 +1766,9 @@
                         body: {
                             description,
                             amount,
+                            paid_by: result.payer,
                             contribution: legacyContribution(
-                                record.paidBy,
+                                result.payer,
                                 result.shares,
                             ),
                             split_people: null,
@@ -1659,12 +1812,17 @@
                 formSplit = createSplitEditor(
                     document.getElementById("splitSection"),
                     {
-                        getPayer: () => currentUser,
+                        payer: currentUser,
+                        defaultSelection: frequentSelection,
+                        onPayerChange: (p) => {
+                            document.getElementById("submitBtnText").textContent =
+                                `Agregar gasto de ${nameOf(p)}`;
+                        },
                         getTotal: () =>
                             parseFloat(document.getElementById("amount").value),
                     },
                 );
-                formSplit.reset();
+                formSplit.reset(currentUser);
                 document
                     .getElementById("amount")
                     .addEventListener("input", () => formSplit.refresh());
@@ -1741,9 +1899,9 @@
                                             type: "expense",
                                             description,
                                             amount,
-                                            paid_by: currentUser,
+                                            paid_by: result.payer,
                                             contribution: legacyContribution(
-                                                currentUser,
+                                                result.payer,
                                                 result.shares,
                                             ),
                                             split,
@@ -1764,7 +1922,7 @@
                         );
                         if (!saved) return;
                         render();
-                        showPaymentAnimation(currentUser, amount, description);
+                        showPaymentAnimation(result.payer, amount, description);
                         confetti({
                             count: 120,
                             spread: 80,
@@ -1775,6 +1933,7 @@
 
                         e.target.reset();
                         clearReceiptOverride();
+                        formSplit.reset(currentUser);
                         document.getElementById("description").focus();
                     });
 

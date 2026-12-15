@@ -67,6 +67,7 @@ function validate(body, { partial = false } = {}) {
     const error = validateSplit(body.split);
     if (error) return error;
   }
+  if (partial && has("paid_by") && !USERS.includes(body.paid_by)) return "paid_by inválido";
   if (!partial) {
     if (!TYPES.includes(body.type)) return "type inválido";
     if (!USERS.includes(body.paid_by)) return "paid_by inválido";
@@ -181,7 +182,7 @@ async function handleApi(request, env, url) {
   if (id && method === "PATCH") {
     const error = validate(body, { partial: true });
     if (error) return fail(400, error);
-    const fields = ["description", "amount", "contribution", "split_people", "split_paid_parts", "split"]
+    const fields = ["description", "amount", "paid_by", "contribution", "split_people", "split_paid_parts", "split"]
       .filter((k) => body[k] !== undefined);
     if (!fields.length) return fail(400, "nada que actualizar");
     const values = fields.map((k) =>

@@ -371,8 +371,8 @@
             .peeker {
                 position: absolute;
                 bottom: 0;
-                width: 38%;
-                aspect-ratio: 400 / 365;
+                width: 33%;
+                aspect-ratio: 452 / 505;
                 transform: translateY(calc((1 - var(--peek)) * 100%));
                 transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
                 cursor: pointer;
@@ -405,7 +405,7 @@
             }
             /* espacio al final de la página para que nada quede debajo de ellos */
             body.has-stage {
-                padding-bottom: calc(min(100vw, 576px) * 0.38 * 0.9125 * 0.72 + 28px);
+                padding-bottom: calc(min(100vw, 576px) * 0.33 * 505 / 452 * 0.8 + 20px);
             }
 
             .chevron {
@@ -919,27 +919,30 @@
                     img: "assets/angel.webp",
                     title: "Angel pagó",
                     bustTop: "-4%",
-                    peek: 0.33, // hasta los ojos
-                    rise: 0.62, // cara y manos
-                    cardTop: "6%",
+                    peekImg: "assets/peek-angel.webp",
+                    peek: 0.58, // hasta los ojos
+                    rise: 0.8, // la cara entera, sin el corte del torso
+                    cardTop: "9%",
                 },
                 Nelson: {
                     name: "Nelson",
                     img: "assets/nelson.webp",
                     title: "Nelson pagó",
                     bustTop: "-3%",
-                    peek: 0.32,
-                    rise: 0.6,
-                    cardTop: "4%",
+                    peekImg: "assets/peek-nelson.webp",
+                    peek: 0.61,
+                    rise: 0.8,
+                    cardTop: "5%",
                 },
                 Anais: {
                     name: "Anaís",
                     img: "assets/anais.webp",
                     title: "Anaís pagó",
                     bustTop: "-24%",
-                    peek: 0.4,
-                    rise: 0.7,
-                    cardTop: "16%",
+                    peekImg: "assets/peek-anais.webp",
+                    peek: 0.5,
+                    rise: 0.8,
+                    cardTop: "6%",
                 },
             };
             const nameOf = (who) => (USERS[who] ? USERS[who].name : who);
@@ -1490,15 +1493,15 @@
             }
 
             // Personajes asomados al fondo de la pantalla: se ven hasta los
-            // ojos y, si participan, suben hasta enseñar la cara y las manos.
+            // ojos y, si participan, suben hasta el 80% (la cara entera).
             // Quien pagó lleva la tarjeta encima de la cabeza.
             function createStage() {
                 const el = document.createElement("div");
                 el.id = "stage";
                 el.innerHTML = PEOPLE.map(
                     (p, i) => `<div class="peeker" data-drop-person="${p}" title="${USERS[p].name}"
-              style="left:${[-1, 31, 63][i]}%; z-index:${[1, 2, 1][i]}; --peek:${USERS[p].peek}; --rise:${USERS[p].rise}; --card-top:${USERS[p].cardTop}">
-              <img src="${USERS[p].img}" alt="${USERS[p].name}">
+              style="left:${[0, 33.5, 67][i]}%; --peek:${USERS[p].peek}; --rise:${USERS[p].rise}; --card-top:${USERS[p].cardTop}">
+              <img src="${USERS[p].peekImg}" alt="${USERS[p].name}">
             </div>`,
                 ).join("");
                 document.body.appendChild(el);

@@ -7,6 +7,7 @@ const APP_SHELL = [
   './assets/logo.webp',
   './assets/angel.webp',
   './assets/nelson.webp',
+  './assets/anais.webp',
   './fonts/roboto-400.woff2',
   './fonts/roboto-500.woff2',
   './fonts/roboto-700.woff2'
@@ -32,19 +33,35 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   // la API siempre va a la red; la app ya guarda su propia copia del historial
-  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return;
 
   const isPage = event.request.mode === 'navigate';
-  const cacheKey = isPage ? './' : event.request;
 
-  // stale-while-revalidate: responde al instante con lo guardado y actualiza
-  // la copia en segundo plano para la próxima vez.
+  // la página lleva incrustado quién inició sesión: primero la red (para no
+  // mostrar una sesión vieja) y la copia guardada solo sin conexión
+  if (isPage) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        try {
+          const response = await fetch(event.request);
+          if (response.ok && !response.redirected) cache.put('./', response.clone());
+          return response;
+        } catch {
+          return (await cache.match('./', { ignoreSearch: true })) || Response.error();
+        }
+      })
+    );
+    return;
+  }
+
+  // resto de archivos: stale-while-revalidate, responde al instante con lo
+  // guardado y actualiza la copia en segundo plano para la próxima vez.
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
-      const cached = await cache.match(cacheKey, { ignoreSearch: isPage });
+      const cached = await cache.match(event.request);
       const network = fetch(event.request)
         .then((response) => {
-          if (response.ok) cache.put(cacheKey, response.clone());
+          if (response.ok) cache.put(event.request, response.clone());
           return response;
         })
         .catch(() => cached);

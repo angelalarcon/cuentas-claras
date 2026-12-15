@@ -60,7 +60,13 @@ html = html.replace(
   },
 );
 if (html.includes("<!--BUILD_CSS-->") === false) throw new Error("falta <!--BUILD_CSS-->");
-html = html.replace("<!--BUILD_CSS-->", `<style>${css}</style>`);
+// iconos que el JavaScript pinta en tiempo de ejecución (historial, deudas…)
+const DYNAMIC_ICONS = ["add", "close", "delete", "handshake", "person", "receipt_long", "remove"];
+const dynamicIcons = Object.fromEntries(DYNAMIC_ICONS.map((n) => [n, iconSvg(n)]));
+html = html.replace(
+  "<!--BUILD_CSS-->",
+  `<style>${css}</style><script>window.__ICONS__=${JSON.stringify(dynamicIcons).replace(/</g, "\\u003c")}</script>`,
+);
 writeFileSync(join(dist, "index.html"), html);
 
 // versión de la caché del service worker = hash del contenido

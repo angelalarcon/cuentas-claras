@@ -3,15 +3,16 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>El Payino y el Papi</title>
+        <title>El Payino, el Papi y la Bruja</title>
         <meta name="theme-color" content="#1a73e8" />
         <link rel="icon" href="icons/icon-192.png" />
         <link rel="apple-touch-icon" href="icons/icon-192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Payino y Papi" />
+        <meta name="apple-mobile-web-app-title" content="Payino, Papi y Bruja" />
         <link rel="preload" href="fonts/roboto-400.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="assets/logo.webp" as="image" fetchpriority="high" />
+        <link rel="preconnect" href="https://accounts.google.com" />
         <!-- el build (scripts/build.mjs) incrusta aquí el CSS de Tailwind ya compilado -->
         <!--BUILD_CSS-->
         <style>
@@ -134,7 +135,7 @@
                     width="676"
                     height="369"
                     fetchpriority="high"
-                    alt="El Payino y el Papi"
+                    alt="El Payino, el Papi y la Bruja"
                     class="-mb-20 w-auto"
                     onerror="
                         this.style.display = 'none';
@@ -144,25 +145,32 @@
                 <h1 class="fairy-title hidden items-baseline flex-wrap gap-x-2">
                     <span class="text-lg sm:text-xl">El</span>
                     <span class="text-4xl sm:text-5xl">Payino</span>
-                    <span class="text-lg sm:text-xl">y el</span>
+                    <span class="text-lg sm:text-xl">el</span>
                     <span class="text-4xl sm:text-5xl">Papi</span>
+                    <span class="text-lg sm:text-xl">y la</span>
+                    <span class="text-4xl sm:text-5xl">Bruja</span>
                 </h1>
             </header>
 
-            <!-- switcher: choose who you are via URL -->
+            <!-- login: cada quien entra con su cuenta de Google -->
             <section
                 id="switcher"
-                class="bg-surface rounded-2xl elevation-1 p-8 text-center"
+                class="hidden mt-20 bg-surface rounded-2xl elevation-1 p-8 text-center"
             >
                 <h2 class="text-lg font-medium text-onsurface mb-1">
                     ¿Quién eres?
                 </h2>
                 <p class="text-onsurfaceVariant text-sm mb-6">
-                    Elige tu usuario para entrar directo, sin preguntas cada vez
+                    Entra con tu cuenta de Google. Solo pueden entrar Angel,
+                    Nelson y Anaís.
                 </p>
-                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <p
+                    id="loginError"
+                    class="hidden text-sm text-gred bg-gred/10 rounded-lg px-3 py-2 mb-4"
+                ></p>
+                <div class="flex flex-col gap-3">
                     <a
-                        href="?user=angel"
+                        href="/auth/login?as=angel"
                         class="flex-1 flex items-center gap-3 border border-outline rounded-xl px-4 py-3 hover:bg-bg hover:border-gblue transition"
                     >
                         <div
@@ -188,7 +196,7 @@
                         >
                     </a>
                     <a
-                        href="?user=nelson"
+                        href="/auth/login?as=nelson"
                         class="flex-1 flex items-center gap-3 border border-outline rounded-xl px-4 py-3 hover:bg-bg hover:border-gblue transition"
                     >
                         <div
@@ -213,7 +221,43 @@
                             >Soy Nelson</span
                         >
                     </a>
+                    <a
+                        href="/auth/login?as=anais"
+                        class="flex-1 flex items-center gap-3 border border-outline rounded-xl px-4 py-3 hover:bg-bg hover:border-gblue transition"
+                    >
+                        <div
+                            class="w-10 h-10 rounded-full overflow-hidden bg-gblue-light flex items-center justify-center shrink-0"
+                        >
+                            <img
+                                src="assets/anais.webp"
+                                alt="Anaís"
+                                class="w-full h-full object-cover face-zoom"
+                                onerror="
+                                    this.style.display = 'none';
+                                    this.nextElementSibling.style.display =
+                                        'flex';
+                                "
+                            />
+                            <span
+                                class="hidden items-center justify-center w-full h-full material-symbols-outlined text-onsurfaceVariant"
+                                >person</span
+                            >
+                        </div>
+                        <span class="font-medium text-onsurface"
+                            >Soy Anaís</span
+                        >
+                    </a>
                 </div>
+                <p
+                    class="flex items-center justify-center gap-1.5 text-xs text-onsurfaceVariant mt-5"
+                >
+                    <span
+                        class="material-symbols-outlined"
+                        style="font-size: 16px"
+                        >lock</span
+                    >
+                    Se abre Google para confirmar que eres tú
+                </p>
             </section>
 
             <!-- main app: shown once a valid user is chosen via URL -->
@@ -244,46 +288,41 @@
                                 id="userMenuDropdown"
                                 class="hidden absolute right-0 top-full bg-surface rounded-lg elevation-2 py-1 w-52 z-30 text-left"
                             >
+                                <p
+                                    id="userMenuName"
+                                    class="px-4 pt-2 pb-1 text-xs text-onsurfaceVariant"
+                                ></p>
                                 <a
-                                    href="index.html"
+                                    href="/auth/logout"
+                                    id="logoutLink"
                                     class="flex items-center gap-3 px-4 py-2.5 text-sm text-onsurface hover:bg-bg transition"
                                 >
                                     <span
                                         class="material-symbols-outlined text-onsurfaceVariant"
                                         style="font-size: 20px"
-                                        >swap_horiz</span
+                                        >logout</span
                                     >
-                                    Cambiar de usuario
+                                    Cerrar sesión
                                 </a>
                             </div>
                         </div>
                     </div>
-                    <div class="flex justify-end">
+                    <!-- quién le debe a quién (deudas ya simplificadas) -->
+                    <div
+                        id="balanceList"
+                        class="flex flex-col items-end gap-2"
+                    >
                         <div
-                            id="balanceBadge"
-                            class="bg-surface elevation-1 rounded-full pl-4 pr-1.5 py-1.5 flex items-center gap-3"
+                            class="bg-surface elevation-1 rounded-full px-4 py-2.5 flex items-center gap-3"
                         >
                             <span
-                                id="balanceDot"
                                 class="w-2 h-2 rounded-full bg-ggreen shrink-0"
                             ></span>
                             <p
-                                id="balanceText"
                                 class="text-sm font-medium text-onsurface whitespace-nowrap"
                             >
                                 Cargando...
                             </p>
-                            <button
-                                id="settleBtn"
-                                class="hidden items-center gap-1.5 bg-gblue hover:bg-gblue-dark text-white text-xs font-medium px-3 py-1.5 rounded-full transition"
-                            >
-                                <span
-                                    class="material-symbols-outlined"
-                                    style="font-size: 16px"
-                                    >handshake</span
-                                >
-                                Liquidar deuda
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -412,60 +451,32 @@
                             </button>
                         </div>
 
-                        <div id="splitSection" class="border border-outline rounded-lg p-3">
-                            <label
-                                class="flex items-center gap-2 cursor-pointer select-none"
+                        <div
+                            id="splitSection"
+                            class="border border-outline rounded-lg p-3"
+                        >
+                            <p
+                                class="flex items-center gap-2 text-sm text-onsurface"
                             >
-                                <input
-                                    id="splitToggle"
-                                    type="checkbox"
-                                    class="w-4 h-4 rounded border-outline text-gblue focus:ring-gblue-light"
-                                />
                                 <span
                                     class="material-symbols-outlined text-onsurfaceVariant"
                                     style="font-size: 20px"
                                     >call_split</span
                                 >
-                                <span class="text-sm text-onsurface"
-                                    >Dividir la cuenta entre varias
-                                    personas</span
-                                >
-                            </label>
-                            <div
-                                id="splitFields"
-                                class="hidden grid grid-cols-2 gap-3 mt-3"
+                                <span id="splitTitle">¿Entre quiénes se divide?</span>
+                            </p>
+                            <p
+                                id="splitHint"
+                                class="text-xs text-onsurfaceVariant mt-1"
                             >
-                                <div>
-                                    <input
-                                        id="splitPeople"
-                                        type="number"
-                                        step="1"
-                                        min="1"
-                                        placeholder="Nº de personas"
-                                        class="w-full rounded-lg border border-outline px-3 py-2.5 text-sm focus:outline-none focus:border-gblue focus:ring-2 focus:ring-gblue-light"
-                                    />
-                                    <p
-                                        class="text-xs text-onsurfaceVariant mt-1"
-                                    >
-                                        Entre cuántas personas se divide
-                                    </p>
-                                </div>
-                                <div>
-                                    <input
-                                        id="splitPaidParts"
-                                        type="number"
-                                        step="1"
-                                        min="0"
-                                        placeholder="Tus partes"
-                                        class="w-full rounded-lg border border-outline px-3 py-2.5 text-sm focus:outline-none focus:border-gblue focus:ring-2 focus:ring-gblue-light"
-                                    />
-                                    <p
-                                        class="text-xs text-onsurfaceVariant mt-1"
-                                    >
-                                        Cuántas partes pagas tú
-                                    </p>
-                                </div>
-                            </div>
+                                Partes de cada uno: pon 0 si no participa o
+                                más de 1 si cubre a alguien de fuera.
+                            </p>
+                            <div id="splitParts" class="mt-2 space-y-1"></div>
+                            <p
+                                id="splitPreview"
+                                class="text-xs text-onsurfaceVariant mt-2"
+                            ></p>
                         </div>
 
                         <button
@@ -662,54 +673,22 @@
                     </div>
 
                     <div class="border border-outline rounded-lg p-3">
-                        <label
-                            class="flex items-center gap-2 cursor-pointer select-none"
+                        <p
+                            class="flex items-center gap-2 text-sm text-onsurface"
                         >
-                            <input
-                                id="expenseDetailSplitToggle"
-                                type="checkbox"
-                                class="w-4 h-4 rounded border-outline text-gblue focus:ring-gblue-light"
-                            />
                             <span
                                 class="material-symbols-outlined text-onsurfaceVariant"
                                 style="font-size: 20px"
                                 >call_split</span
                             >
-                            <span class="text-sm text-onsurface"
-                                >Dividir la cuenta entre varias personas</span
+                            <span id="expenseDetailSplitTitle"
+                                >¿Entre quiénes se divide?</span
                             >
-                        </label>
+                        </p>
                         <div
-                            id="expenseDetailSplitFields"
-                            class="hidden grid grid-cols-2 gap-3 mt-3"
-                        >
-                            <div>
-                                <input
-                                    id="expenseDetailSplitPeople"
-                                    type="number"
-                                    step="1"
-                                    min="1"
-                                    placeholder="Nº de personas"
-                                    class="w-full rounded-lg border border-outline px-3 py-2.5 text-sm focus:outline-none focus:border-gblue focus:ring-2 focus:ring-gblue-light"
-                                />
-                                <p class="text-xs text-onsurfaceVariant mt-1">
-                                    Entre cuántas personas se divide
-                                </p>
-                            </div>
-                            <div>
-                                <input
-                                    id="expenseDetailSplitPaidParts"
-                                    type="number"
-                                    step="1"
-                                    min="0"
-                                    placeholder="Sus partes"
-                                    class="w-full rounded-lg border border-outline px-3 py-2.5 text-sm focus:outline-none focus:border-gblue focus:ring-2 focus:ring-gblue-light"
-                                />
-                                <p class="text-xs text-onsurfaceVariant mt-1">
-                                    Cuántas partes pagó
-                                </p>
-                            </div>
-                        </div>
+                            id="expenseDetailSplitParts"
+                            class="mt-2 space-y-1"
+                        ></div>
                     </div>
 
                     <p
@@ -868,6 +847,10 @@
                     headers: body ? { "content-type": "application/json" } : {},
                     body: body ? JSON.stringify(body) : undefined,
                 });
+                if (res.status === 401) {
+                    sessionLost();
+                    throw new Error("sin sesión");
+                }
                 if (!res.ok) {
                     let message = `HTTP ${res.status}`;
                     try {
@@ -898,6 +881,7 @@
                 }
             }
 
+            const PEOPLE = ["Angel", "Nelson", "Anais"];
             const USERS = {
                 Angel: {
                     name: "Angel",
@@ -909,7 +893,38 @@
                     img: "assets/nelson.webp",
                     title: "Nelson pagó",
                 },
+                Anais: {
+                    name: "Anaís",
+                    img: "assets/anais.webp",
+                    title: "Anaís pagó",
+                },
             };
+            const nameOf = (who) => (USERS[who] ? USERS[who].name : who);
+            const escapeHtml = (text) =>
+                String(text).replace(
+                    /[&<>"']/g,
+                    (c) =>
+                        ({
+                            "&": "&amp;",
+                            "<": "&lt;",
+                            ">": "&gt;",
+                            '"': "&quot;",
+                            "'": "&#39;",
+                        })[c],
+                );
+
+            // los iconos son SVG incrustados por el build; los que se pintan
+            // desde JS se toman de window.__ICONS__
+            function hydrateIcons(root = document) {
+                const icons = window.__ICONS__ || {};
+                root.querySelectorAll(".material-symbols-outlined").forEach(
+                    (el) => {
+                        const name = el.textContent.trim();
+                        if (!el.firstElementChild && icons[name])
+                            el.innerHTML = icons[name];
+                    },
+                );
+            }
 
             function setAvatarImage(imgEl, fallbackEl, who) {
                 imgEl.style.display = "";
@@ -921,15 +936,66 @@
                 };
             }
 
-            // resolve current user strictly from the URL, e.g. index.html?user=angel
-            const urlParams = new URLSearchParams(location.search);
-            let rawUser = (urlParams.get("user") || "").toLowerCase();
-            let currentUser =
-                rawUser === "angel"
-                    ? "Angel"
-                    : rawUser === "nelson"
-                      ? "Nelson"
-                      : null;
+            // quién eres lo decide la sesión de Google (el servidor lo incrusta
+            // en la página); se recuerda para poder abrir la app sin conexión
+            const AUTH_KEY = "cuentasClaras_user_v1";
+            const auth = window.__AUTH__ || null;
+            let currentUser = null;
+            if (auth) {
+                currentUser = USERS[auth.user] ? auth.user : null;
+                try {
+                    if (currentUser) localStorage.setItem(AUTH_KEY, currentUser);
+                    else localStorage.removeItem(AUTH_KEY);
+                } catch {}
+            } else {
+                try {
+                    const saved = localStorage.getItem(AUTH_KEY);
+                    currentUser = USERS[saved] ? saved : null;
+                } catch {}
+            }
+
+            function forgetLocalData() {
+                try {
+                    localStorage.removeItem(AUTH_KEY);
+                    localStorage.removeItem(CACHE_KEY);
+                } catch {}
+                if (window.caches)
+                    caches
+                        .keys()
+                        .then((keys) => keys.forEach((k) => caches.delete(k)))
+                        .catch(() => {});
+            }
+
+            function showLogin() {
+                document.getElementById("app").classList.add("hidden");
+                document.getElementById("switcher").classList.remove("hidden");
+                const params = new URLSearchParams(location.search);
+                const messages = {
+                    not_allowed:
+                        "Esa cuenta de Google no tiene acceso. Entra con el correo de Angel, Nelson o Anaís.",
+                    login: "No se pudo iniciar sesión. Inténtalo de nuevo.",
+                    cancelled: "Se canceló el inicio de sesión.",
+                    config: "El login con Google todavía no está configurado en el servidor.",
+                    expired: "Tu sesión terminó. Vuelve a entrar.",
+                };
+                let error = params.get("error");
+                if (!error && auth && auth.configured === false) error = "config";
+                const el = document.getElementById("loginError");
+                if (messages[error]) {
+                    el.textContent = messages[error];
+                    el.classList.remove("hidden");
+                }
+                if (params.has("error") || params.has("logout")) {
+                    if (params.has("logout")) forgetLocalData();
+                    history.replaceState(null, "", location.pathname);
+                }
+            }
+
+            // el servidor respondió 401: la sesión no vale (caducó o se cerró)
+            function sessionLost() {
+                forgetLocalData();
+                location.replace("/?error=expired");
+            }
 
             let records = [];
             let receiptOverride = null; // { total, mine, debt } once a receipt has been analyzed and confirmed
@@ -937,8 +1003,19 @@
             let receiptAnalyzedTotal = 0; // total amount for the items currently listed
             let receiptPrintedTotal = null; // the receipt's own printed total, if OCR found one — cross-check only, never used in the math
 
+            function parseSplit(text) {
+                if (!text) return null;
+                if (typeof text === "object") return text;
+                try {
+                    return JSON.parse(text);
+                } catch {
+                    return null;
+                }
+            }
+
             function rowToRecord(row) {
                 return {
+                    split: parseSplit(row.split),
                     id: row.id,
                     type: row.type,
                     description: row.description,
@@ -951,36 +1028,139 @@
                 };
             }
 
-            // shared by the "add expense" form and the edit dialog: works out how
-            // much of the total is actually owed by the other person (the "debt"),
-            // and the signed contribution that feeds computeBalance().
-            // `payerShare` is the part of the total that's already the payer's own
-            // (e.g. their share from a scanned receipt) — it's ignored once a manual
-            // people/parts split is enabled, since that takes over the whole amount.
-            function computeDebtAndContribution(
-                paidBy,
-                amount,
-                splitEnabled,
-                splitPeople,
-                splitPaidParts,
-                payerShare = 0,
-            ) {
-                let debt = amount - payerShare;
-                if (splitEnabled) {
-                    if (
-                        !splitPeople ||
-                        splitPeople < 1 ||
-                        isNaN(splitPaidParts) ||
-                        splitPaidParts < 0 ||
-                        splitPaidParts > splitPeople
-                    ) {
-                        return null;
-                    }
-                    const perPerson = amount / splitPeople;
-                    debt = amount - perPerson * splitPaidParts;
+            const round2 = (n) => Math.round(n * 100) / 100;
+
+            // Reparte `amount` según las partes de cada persona. `fixed` es lo
+            // que el pagador ya cubrió de lo suyo (factura analizada): en ese
+            // caso el resto se reparte solo entre los demás.
+            // Devuelve { shares: {persona: lo que le debe al pagador}, debt }
+            // o null si el reparto no tiene sentido.
+            function computeShares(paidBy, amount, parts, fixed = null) {
+                const hasFixed = fixed != null && fixed > 0.005;
+                const counted = PEOPLE.filter(
+                    (p) => !(hasFixed && p === paidBy),
+                );
+                const totalParts = counted.reduce(
+                    (sum, p) => sum + (parts[p] || 0),
+                    0,
+                );
+                const toSplit = hasFixed ? amount - fixed : amount;
+                if (toSplit < -0.005) return null;
+                if (totalParts <= 0) return hasFixed && toSplit < 0.005
+                    ? { shares: {}, debt: 0 }
+                    : null;
+                const perPart = toSplit / totalParts;
+                const shares = {};
+                let debt = 0;
+                for (const p of PEOPLE) {
+                    if (p === paidBy || !parts[p]) continue;
+                    shares[p] = round2(perPart * parts[p]);
+                    debt += shares[p];
                 }
-                const contribution = paidBy === "Angel" ? debt : -debt;
-                return { debt, contribution };
+                return { shares, debt: round2(debt) };
+            }
+
+            // valor de la columna antigua `contribution` (solo Angel/Nelson:
+            // positivo = Nelson le debe a Angel), por compatibilidad
+            function legacyContribution(paidBy, shares) {
+                if (paidBy === "Angel") return shares.Nelson || 0;
+                if (paidBy === "Nelson") return -(shares.Angel || 0);
+                return 0;
+            }
+
+            // Lo que cada registro hace deber: [{ from, to, amount }]
+            function recordDebts(r) {
+                if (r.split && r.split.shares) {
+                    return Object.entries(r.split.shares)
+                        .filter(([p, amt]) => p !== r.paidBy && amt > 0)
+                        .map(([p, amt]) => ({ from: p, to: r.paidBy, amount: amt }));
+                }
+                // registros de antes de Anaís: solo Angel y Nelson
+                const c = r.contribution;
+                if (c > 0) return [{ from: "Nelson", to: "Angel", amount: c }];
+                if (c < 0) return [{ from: "Angel", to: "Nelson", amount: -c }];
+                return [];
+            }
+
+            const recordOwed = (r) =>
+                recordDebts(r).reduce((sum, d) => sum + d.amount, 0);
+
+            // Partes y parte fija con las que abrir un registro para editarlo
+            // (los antiguos se traducen a partes).
+            function recordSplitState(r) {
+                if (r.split && r.split.parts) {
+                    return {
+                        parts: { ...emptyParts(), ...r.split.parts },
+                        fixed: r.split.fixed ?? null,
+                    };
+                }
+                const parts = emptyParts();
+                if (r.split && r.split.shares) {
+                    for (const p of Object.keys(r.split.shares)) parts[p] = 1;
+                    return { parts, fixed: null };
+                }
+                const other = r.paidBy === "Angel" ? "Nelson" : "Angel";
+                if (r.splitPeople) {
+                    parts[r.paidBy] = r.splitPaidParts || 0;
+                    parts[other] = r.splitPeople - (r.splitPaidParts || 0);
+                    return { parts, fixed: null };
+                }
+                parts[other] = 1;
+                const payerShare = r.amount - Math.abs(r.contribution);
+                return { parts, fixed: payerShare > 0.005 ? payerShare : null };
+            }
+
+            function emptyParts() {
+                return Object.fromEntries(PEOPLE.map((p) => [p, 0]));
+            }
+
+            // Editor de partes por persona (formulario y diálogo de edición).
+            function renderPartsEditor(container, state, { payer, onChange }) {
+                container.innerHTML = PEOPLE.map((p) => {
+                    const u = USERS[p];
+                    const fixedNote =
+                        state.fixed != null && state.fixed > 0.005 && p === payer
+                            ? `<span class="text-xs text-onsurfaceVariant">ya cubrió ${fmtEuro(state.fixed)} (factura)</span>`
+                            : "";
+                    const stepper =
+                        fixedNote ||
+                        `<div class="flex items-center gap-1">
+                <button type="button" data-person="${p}" data-step="-1" class="w-8 h-8 rounded-full border border-outline flex items-center justify-center text-onsurfaceVariant hover:bg-bg transition" aria-label="Quitar parte a ${u.name}"><span class="material-symbols-outlined" style="font-size:18px">remove</span></button>
+                <span class="w-6 text-center text-sm font-medium">${state.parts[p] || 0}</span>
+                <button type="button" data-person="${p}" data-step="1" class="w-8 h-8 rounded-full border border-outline flex items-center justify-center text-onsurfaceVariant hover:bg-bg transition" aria-label="Sumar parte a ${u.name}"><span class="material-symbols-outlined" style="font-size:18px">add</span></button>
+              </div>`;
+                    const off = !(state.parts[p] > 0) && !fixedNote;
+                    return `<div class="flex items-center gap-3 py-1 ${off ? "opacity-50" : ""}">
+              <div class="w-8 h-8 rounded-full overflow-hidden bg-gblue-light shrink-0">
+                <img src="${u.img}" alt="" class="w-full h-full object-cover face-zoom">
+              </div>
+              <span class="flex-1 text-sm text-onsurface">${u.name}${p === payer ? ' <span class="text-xs text-onsurfaceVariant">(paga)</span>' : ""}</span>
+              ${stepper}
+            </div>`;
+                }).join("");
+                hydrateIcons(container);
+                container.querySelectorAll("button[data-person]").forEach((btn) =>
+                    btn.addEventListener("click", () => {
+                        const p = btn.dataset.person;
+                        const next = Math.max(
+                            0,
+                            Math.min(20, (state.parts[p] || 0) + Number(btn.dataset.step)),
+                        );
+                        state.parts[p] = next;
+                        renderPartsEditor(container, state, { payer, onChange });
+                        if (onChange) onChange();
+                    }),
+                );
+            }
+
+            function describeShares(result) {
+                const owed = Object.entries(result.shares).filter(
+                    ([, amt]) => amt > 0.005,
+                );
+                if (!owed.length) return "Nadie le debe nada por este gasto.";
+                return owed
+                    .map(([p, amt]) => `${nameOf(p)} debe ${fmtEuro(amt)}`)
+                    .join(" · ");
             }
 
             let recordsEtag = null;
@@ -1019,6 +1199,10 @@
                     return false;
                 }
                 if (res.status === 304) return false;
+                if (res.status === 401) {
+                    sessionLost();
+                    return false;
+                }
                 if (!res.ok) {
                     console.error(`HTTP ${res.status}`);
                     return false;
@@ -1059,35 +1243,73 @@
                 });
             }
 
-            function computeBalance() {
-                return records.reduce((sum, r) => sum + r.contribution, 0);
+            // Saldo de cada persona (positivo = le deben) y deudas mínimas
+            // para quedar en paz: el que más debe le paga al que más le deben.
+            function computeDebts() {
+                const net = Object.fromEntries(PEOPLE.map((p) => [p, 0]));
+                for (const r of records) {
+                    for (const d of recordDebts(r)) {
+                        if (d.from in net) net[d.from] -= d.amount;
+                        if (d.to in net) net[d.to] += d.amount;
+                    }
+                }
+                const debtors = PEOPLE.filter((p) => net[p] < -0.005)
+                    .map((p) => ({ p, amt: -net[p] }))
+                    .sort((a, b) => b.amt - a.amt);
+                const creditors = PEOPLE.filter((p) => net[p] > 0.005)
+                    .map((p) => ({ p, amt: net[p] }))
+                    .sort((a, b) => b.amt - a.amt);
+                const debts = [];
+                let i = 0;
+                let j = 0;
+                while (i < debtors.length && j < creditors.length) {
+                    const amount = Math.min(debtors[i].amt, creditors[j].amt);
+                    if (amount > 0.005)
+                        debts.push({
+                            from: debtors[i].p,
+                            to: creditors[j].p,
+                            amount: round2(amount),
+                        });
+                    debtors[i].amt -= amount;
+                    creditors[j].amt -= amount;
+                    if (debtors[i].amt < 0.005) i++;
+                    if (creditors[j].amt < 0.005) j++;
+                }
+                return debts;
             }
 
             function render() {
-                const balance = computeBalance();
-                const balanceText = document.getElementById("balanceText");
-                const balanceDot = document.getElementById("balanceDot");
-                const settleBtn = document.getElementById("settleBtn");
-
-                if (Math.abs(balance) < 0.005) {
-                    balanceText.textContent = "Están en paz";
-                    balanceDot.className =
-                        "w-2 h-2 rounded-full bg-ggreen shrink-0";
-                    settleBtn.classList.add("hidden");
-                    settleBtn.classList.remove("flex");
-                } else if (balance > 0) {
-                    balanceText.textContent = `Nelson le debe ${fmt(balance)} € a Angel`;
-                    balanceDot.className =
-                        "w-2 h-2 rounded-full bg-gyellow shrink-0";
-                    settleBtn.classList.remove("hidden");
-                    settleBtn.classList.add("flex");
+                const debts = computeDebts();
+                const balanceList = document.getElementById("balanceList");
+                if (!debts.length) {
+                    balanceList.innerHTML = `
+            <div class="bg-surface elevation-1 rounded-full px-4 py-2.5 flex items-center gap-3">
+              <span class="w-2 h-2 rounded-full bg-ggreen shrink-0"></span>
+              <p class="text-sm font-medium text-onsurface whitespace-nowrap">Están en paz</p>
+            </div>`;
                 } else {
-                    balanceText.textContent = `Angel le debe ${fmt(-balance)} € a Nelson`;
-                    balanceDot.className =
-                        "w-2 h-2 rounded-full bg-gyellow shrink-0";
-                    settleBtn.classList.remove("hidden");
-                    settleBtn.classList.add("flex");
+                    balanceList.innerHTML = debts
+                        .map(
+                            (d, i) => `
+            <div class="bg-surface elevation-1 rounded-full pl-4 pr-1.5 py-1.5 flex items-center gap-3">
+              <span class="w-2 h-2 rounded-full bg-gyellow shrink-0"></span>
+              <p class="text-sm font-medium text-onsurface">${nameOf(d.from)} le debe ${fmt(d.amount)} € a ${nameOf(d.to)}</p>
+              <button data-debt="${i}" class="settleBtn flex items-center gap-1.5 bg-gblue hover:bg-gblue-dark text-white text-xs font-medium px-3 py-1.5 rounded-full transition shrink-0">
+                <span class="material-symbols-outlined" style="font-size:16px">handshake</span>
+                Liquidar
+              </button>
+            </div>`,
+                        )
+                        .join("");
+                    balanceList.querySelectorAll(".settleBtn").forEach((btn) =>
+                        btn.addEventListener("click", () =>
+                            withButtonLock(btn, () =>
+                                settleDebt(debts[Number(btn.dataset.debt)]),
+                            ),
+                        ),
+                    );
                 }
+                hydrateIcons(balanceList);
 
                 const list = document.getElementById("historyList");
                 const emptyState = document.getElementById("emptyState");
@@ -1113,7 +1335,7 @@
               <span class="material-symbols-outlined text-ggreen" style="font-size:18px">handshake</span>
             </div>
             <div class="min-w-0 flex-1">
-              <p class="text-sm font-medium text-onsurface truncate">${r.description}</p>
+              <p class="text-sm font-medium text-onsurface truncate">${escapeHtml(r.description)}</p>
               <p class="text-xs text-onsurfaceVariant">${dateStr}</p>
             </div>
             <span class="text-sm font-medium text-ggreen shrink-0">${fmt(r.amount)} €</span>
@@ -1125,19 +1347,25 @@
                             );
                             li.innerHTML = `
             <div class="w-8 h-8 rounded-full overflow-hidden bg-gblue-light flex items-center justify-center shrink-0">
-              <img src="${USERS[r.paidBy].img}" alt="${r.paidBy}" class="w-full h-full object-cover face-zoom" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+              <img src="${USERS[r.paidBy] ? USERS[r.paidBy].img : ""}" alt="${nameOf(r.paidBy)}" class="w-full h-full object-cover face-zoom" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
               <span class="hidden items-center justify-center w-full h-full material-symbols-outlined text-onsurfaceVariant" style="font-size:16px">person</span>
             </div>
             <div class="min-w-0 flex-1">
-              <p class="text-sm font-medium text-onsurface truncate">${r.description}</p>
-              <p class="text-xs text-onsurfaceVariant">${r.paidBy} · ${dateStr}</p>
+              <p class="text-sm font-medium text-onsurface truncate">${escapeHtml(r.description)}</p>
+              <p class="text-xs text-onsurfaceVariant truncate">${nameOf(r.paidBy)} · ${dateStr}${owedBy(r)}</p>
             </div>
-            <span class="text-sm font-medium text-onsurface shrink-0">${fmt(Math.abs(r.contribution))} €</span>
+            <span class="text-sm font-medium text-onsurface shrink-0">${fmt(recordOwed(r))} €</span>
             <button class="material-symbols-outlined text-onsurfaceVariant hover:text-gred transition shrink-0" style="font-size:20px" onclick="event.stopPropagation(); confirmDeleteRecord('${r.id}')">delete</button>`;
                         }
                         list.appendChild(li);
                     });
+                    hydrateIcons(list);
                 }
+            }
+
+            function owedBy(r) {
+                const names = recordDebts(r).map((d) => nameOf(d.from));
+                return names.length ? ` · le deben ${names.join(" y ")}` : "";
             }
 
             async function deleteRecord(id) {
@@ -1178,38 +1406,35 @@
             }
 
             let expenseDetailRecordId = null;
+            let expenseDetailState = null; // { parts, fixed }
 
             function openExpenseDetail(id) {
                 const record = records.find((r) => r.id === id);
                 if (!record) return;
 
                 expenseDetailRecordId = id;
+                expenseDetailState = recordSplitState(record);
 
                 const dateStr = new Date(record.date).toLocaleDateString(
                     "es-ES",
                     { day: "2-digit", month: "short", year: "numeric" },
                 );
                 document.getElementById("expenseDetailMeta").textContent =
-                    `Pagado por ${record.paidBy} · ${dateStr}`;
+                    `Pagado por ${nameOf(record.paidBy)} · ${dateStr}`;
                 document.getElementById(
                     "expenseDetailDescription",
                 ).value = record.description;
                 document.getElementById("expenseDetailAmount").value =
                     record.amount;
 
-                const splitEnabled = !!record.splitPeople;
-                document.getElementById(
-                    "expenseDetailSplitToggle",
-                ).checked = splitEnabled;
-                document
-                    .getElementById("expenseDetailSplitFields")
-                    .classList.toggle("hidden", !splitEnabled);
-                document.getElementById("expenseDetailSplitPeople").value =
-                    record.splitPeople || "";
-                document.getElementById(
-                    "expenseDetailSplitPaidParts",
-                ).value = record.splitPaidParts ?? "";
-
+                renderPartsEditor(
+                    document.getElementById("expenseDetailSplitParts"),
+                    expenseDetailState,
+                    {
+                        payer: record.paidBy,
+                        onChange: updateExpenseDetailComputed,
+                    },
+                );
                 updateExpenseDetailComputed();
 
                 const overlay = document.getElementById(
@@ -1221,6 +1446,7 @@
 
             function closeExpenseDetail() {
                 expenseDetailRecordId = null;
+                expenseDetailState = null;
                 const overlay = document.getElementById(
                     "expenseDetailOverlay",
                 );
@@ -1228,67 +1454,37 @@
                 overlay.classList.remove("flex");
             }
 
-            // live preview of what the edited fields would mean for the debt,
-            // shown above the save button so a person can see the effect before saving
-            function updateExpenseDetailComputed() {
+            function expenseDetailResult() {
                 const record = records.find(
                     (r) => r.id === expenseDetailRecordId,
                 );
-                const computedEl = document.getElementById(
-                    "expenseDetailComputed",
-                );
-                if (!record) {
-                    computedEl.textContent = "";
-                    return;
-                }
-
+                if (!record || !expenseDetailState) return null;
                 const amount = parseFloat(
                     document.getElementById("expenseDetailAmount").value,
                 );
-                const splitEnabled = document.getElementById(
-                    "expenseDetailSplitToggle",
-                ).checked;
-                const splitPeople = parseInt(
-                    document.getElementById("expenseDetailSplitPeople")
-                        .value,
-                    10,
+                if (!amount || amount <= 0) return { record, amount, result: null };
+                const result = computeShares(
+                    record.paidBy,
+                    amount,
+                    expenseDetailState.parts,
+                    expenseDetailState.fixed,
                 );
-                const splitPaidParts = parseInt(
-                    document.getElementById("expenseDetailSplitPaidParts")
-                        .value,
-                    10,
-                );
+                return { record, amount, result };
+            }
 
-                if (!amount || amount <= 0) {
+            // vista previa de cómo queda la deuda antes de guardar
+            function updateExpenseDetailComputed() {
+                const computedEl = document.getElementById(
+                    "expenseDetailComputed",
+                );
+                const state = expenseDetailResult();
+                if (!state || !state.amount || state.amount <= 0) {
                     computedEl.textContent = "";
                     return;
                 }
-
-                const payerShare =
-                    record.amount - Math.abs(record.contribution);
-                const result = computeDebtAndContribution(
-                    record.paidBy,
-                    amount,
-                    splitEnabled,
-                    splitPeople,
-                    splitPaidParts,
-                    payerShare,
-                );
-                if (!result) {
-                    computedEl.textContent =
-                        "Revisa el número de personas y de partes.";
-                    return;
-                }
-
-                const other =
-                    record.paidBy === "Angel" ? "Nelson" : "Angel";
-                if (splitEnabled) {
-                    computedEl.textContent = `Dividido entre ${splitPeople} personas · se añade ${fmtEuro(result.debt)} a la deuda de ${other}`;
-                } else if (payerShare > 0.005) {
-                    computedEl.textContent = `De una factura analizada: ${record.paidBy} ya cubrió ${fmtEuro(payerShare)} de lo suyo · se añade ${fmtEuro(result.debt)} a la deuda de ${other}`;
-                } else {
-                    computedEl.textContent = `No dividido · se añade ${fmtEuro(result.debt)} a la deuda de ${other}`;
-                }
+                computedEl.textContent = state.result
+                    ? describeShares(state.result)
+                    : "Revisa las partes: alguien tiene que participar.";
             }
 
             // Bloquea un botón mientras se ejecuta una acción asíncrona para
@@ -1311,52 +1507,15 @@
             }
 
             async function saveExpenseEdit() {
-                const record = records.find(
-                    (r) => r.id === expenseDetailRecordId,
-                );
-                if (!record) return;
-
+                const state = expenseDetailResult();
+                if (!state) return;
+                const { record, amount, result } = state;
                 const description = document
                     .getElementById("expenseDetailDescription")
                     .value.trim();
-                const amount = parseFloat(
-                    document.getElementById("expenseDetailAmount").value,
-                );
                 if (!description || !amount || amount <= 0) return;
-
-                const splitEnabled = document.getElementById(
-                    "expenseDetailSplitToggle",
-                ).checked;
-                const splitPeople = splitEnabled
-                    ? parseInt(
-                          document.getElementById("expenseDetailSplitPeople")
-                              .value,
-                          10,
-                      )
-                    : null;
-                const splitPaidParts = splitEnabled
-                    ? parseInt(
-                          document.getElementById(
-                              "expenseDetailSplitPaidParts",
-                          ).value,
-                          10,
-                      )
-                    : null;
-
-                const payerShare =
-                    record.amount - Math.abs(record.contribution);
-                const result = computeDebtAndContribution(
-                    record.paidBy,
-                    amount,
-                    splitEnabled,
-                    splitPeople,
-                    splitPaidParts,
-                    payerShare,
-                );
                 if (!result) {
-                    alert(
-                        "Revisa el número de personas y de partes: las partes pagadas no pueden superar el número de personas.",
-                    );
+                    alert("Revisa las partes: alguien tiene que participar en el gasto.");
                     return;
                 }
 
@@ -1367,9 +1526,17 @@
                         body: {
                             description,
                             amount,
-                            contribution: result.contribution,
-                            split_people: splitPeople,
-                            split_paid_parts: splitPaidParts,
+                            contribution: legacyContribution(
+                                record.paidBy,
+                                result.shares,
+                            ),
+                            split_people: null,
+                            split_paid_parts: null,
+                            split: {
+                                parts: expenseDetailState.parts,
+                                fixed: expenseDetailState.fixed,
+                                shares: result.shares,
+                            },
                         },
                     });
                 } catch (err) {
@@ -1383,6 +1550,48 @@
                 render();
             }
 
+            // reparto del formulario de "Agregar un gasto"
+            const formSplit = { parts: defaultParts(), fixed: null };
+            function defaultParts() {
+                return Object.fromEntries(PEOPLE.map((p) => [p, 1]));
+            }
+
+            function formAmount() {
+                return parseFloat(document.getElementById("amount").value);
+            }
+
+            function renderFormSplit() {
+                formSplit.fixed = receiptOverride ? receiptOverride.mine : null;
+                document.getElementById("splitTitle").textContent =
+                    receiptOverride
+                        ? "El resto de la factura se divide entre"
+                        : "¿Entre quiénes se divide?";
+                renderPartsEditor(
+                    document.getElementById("splitParts"),
+                    formSplit,
+                    { payer: currentUser, onChange: updateFormSplitPreview },
+                );
+                updateFormSplitPreview();
+            }
+
+            function updateFormSplitPreview() {
+                const el = document.getElementById("splitPreview");
+                const amount = formAmount();
+                if (!amount || amount <= 0) {
+                    el.textContent = "";
+                    return;
+                }
+                const result = computeShares(
+                    currentUser,
+                    amount,
+                    formSplit.parts,
+                    formSplit.fixed,
+                );
+                el.textContent = result
+                    ? describeShares(result)
+                    : "Alguien tiene que participar en el gasto.";
+            }
+
             async function initApp() {
                 document.getElementById("switcher").classList.add("hidden");
                 document.getElementById("app").classList.remove("hidden");
@@ -1393,7 +1602,16 @@
                     currentUser,
                 );
                 document.getElementById("submitBtnText").textContent =
-                    `Agregar gasto de ${currentUser}`;
+                    `Agregar gasto de ${nameOf(currentUser)}`;
+                document.getElementById("userMenuName").textContent =
+                    `Entraste como ${nameOf(currentUser)}`;
+                document
+                    .getElementById("logoutLink")
+                    .addEventListener("click", forgetLocalData);
+                renderFormSplit();
+                document
+                    .getElementById("amount")
+                    .addEventListener("input", updateFormSplitPreview);
 
                 document
                     .getElementById("heroBtn")
@@ -1412,21 +1630,6 @@
                             .classList.add("hidden");
                     }
                 });
-
-                document
-                    .getElementById("splitToggle")
-                    .addEventListener("change", (e) => {
-                        const checked = e.target.checked;
-                        document
-                            .getElementById("splitFields")
-                            .classList.toggle("hidden", !checked);
-                        document
-                            .getElementById("splitPeople")
-                            .toggleAttribute("required", checked);
-                        document
-                            .getElementById("splitPaidParts")
-                            .toggleAttribute("required", checked);
-                    });
 
                 document
                     .getElementById("historyToggle")
@@ -1461,46 +1664,25 @@
 
                         if (!description || !amount || amount <= 0) return;
 
-                        let contribution;
-                        let splitPeople = null;
-                        let splitPaidParts = null;
-                        if (receiptOverride) {
-                            const debt = receiptOverride.debt;
-                            contribution =
-                                currentUser === "Angel" ? debt : -debt;
-                        } else {
-                            const splitEnabled =
-                                document.getElementById(
-                                    "splitToggle",
-                                ).checked;
-                            if (splitEnabled) {
-                                splitPeople = parseInt(
-                                    document.getElementById("splitPeople")
-                                        .value,
-                                    10,
-                                );
-                                splitPaidParts = parseInt(
-                                    document.getElementById(
-                                        "splitPaidParts",
-                                    ).value,
-                                    10,
-                                );
-                            }
-                            const result = computeDebtAndContribution(
-                                currentUser,
-                                amount,
-                                splitEnabled,
-                                splitPeople,
-                                splitPaidParts,
+                        const result = computeShares(
+                            currentUser,
+                            amount,
+                            formSplit.parts,
+                            formSplit.fixed,
+                        );
+                        if (!result) {
+                            alert(
+                                receiptOverride
+                                    ? "Revisa la factura: lo tuyo no puede superar el total, y alguien más tiene que participar."
+                                    : "Revisa las partes: alguien tiene que participar en el gasto.",
                             );
-                            if (!result) {
-                                alert(
-                                    "Revisa el número de personas y de partes: las partes que pagas no pueden superar el número de personas.",
-                                );
-                                return;
-                            }
-                            contribution = result.contribution;
+                            return;
                         }
+                        const split = {
+                            parts: { ...formSplit.parts },
+                            fixed: formSplit.fixed,
+                            shares: result.shares,
+                        };
 
                         const saved = await withButtonLock(
                             submitBtn,
@@ -1514,9 +1696,11 @@
                                             description,
                                             amount,
                                             paid_by: currentUser,
-                                            contribution,
-                                            split_people: splitPeople,
-                                            split_paid_parts: splitPaidParts,
+                                            contribution: legacyContribution(
+                                                currentUser,
+                                                result.shares,
+                                            ),
+                                            split,
                                         },
                                     });
                                     applyLocalChange({ upsert: row });
@@ -1544,61 +1728,10 @@
                         });
 
                         e.target.reset();
-                        document
-                            .getElementById("splitFields")
-                            .classList.add("hidden");
-                        document
-                            .getElementById("splitPeople")
-                            .removeAttribute("required");
-                        document
-                            .getElementById("splitPaidParts")
-                            .removeAttribute("required");
+                        formSplit.parts = defaultParts();
                         clearReceiptOverride();
                         document.getElementById("description").focus();
                     });
-
-                document
-                    .getElementById("settleBtn")
-                    .addEventListener("click", (e) =>
-                        withButtonLock(e.currentTarget, settleDebt),
-                    );
-
-                async function settleDebt() {
-                    const balance = computeBalance();
-                    if (Math.abs(balance) < 0.005) return;
-
-                    const debtor = balance > 0 ? "Nelson" : "Angel";
-                    const creditor =
-                        debtor === "Nelson" ? "Angel" : "Nelson";
-                    const amount = Math.abs(balance);
-
-                    let row;
-                    try {
-                        row = await api("", {
-                            method: "POST",
-                            body: {
-                                id: newRecordId(),
-                                type: "settlement",
-                                description: `Liquidación: ${debtor} le pagó a ${creditor}`,
-                                amount,
-                                paid_by: debtor,
-                                contribution: -balance,
-                            },
-                        });
-                    } catch (err) {
-                        console.error(err);
-                        alert("No se pudo registrar la liquidación. Revisa tu conexión e inténtalo de nuevo.");
-                        return;
-                    }
-
-                    applyLocalChange({ upsert: row });
-                    render();
-                    showPaymentAnimation(
-                        debtor,
-                        amount,
-                        "Liquidación de la deuda",
-                    );
-                }
 
                 document
                     .getElementById("receiptBtn")
@@ -1658,22 +1791,8 @@
                     .addEventListener("click", clearReceiptOverride);
 
                 document
-                    .getElementById("expenseDetailSplitToggle")
-                    .addEventListener("change", (e) => {
-                        document
-                            .getElementById("expenseDetailSplitFields")
-                            .classList.toggle("hidden", !e.target.checked);
-                        updateExpenseDetailComputed();
-                    });
-                [
-                    "expenseDetailAmount",
-                    "expenseDetailSplitPeople",
-                    "expenseDetailSplitPaidParts",
-                ].forEach((id) =>
-                    document
-                        .getElementById(id)
-                        .addEventListener("input", updateExpenseDetailComputed),
-                );
+                    .getElementById("expenseDetailAmount")
+                    .addEventListener("input", updateExpenseDetailComputed);
                 document
                     .getElementById("expenseDetailCancelBtn")
                     .addEventListener("click", closeExpenseDetail);
@@ -1722,7 +1841,36 @@
                 startSync();
             }
 
-            // Mantiene el historial al día entre los dos teléfonos: consulta
+            async function settleDebt(debt) {
+                if (!debt || debt.amount < 0.005) return;
+                const { from: debtor, to: creditor, amount } = debt;
+                const shares = { [creditor]: amount };
+                let row;
+                try {
+                    row = await api("", {
+                        method: "POST",
+                        body: {
+                            id: newRecordId(),
+                            type: "settlement",
+                            description: `Liquidación: ${nameOf(debtor)} le pagó a ${nameOf(creditor)}`,
+                            amount,
+                            paid_by: debtor,
+                            contribution: legacyContribution(debtor, shares),
+                            split: { parts: null, fixed: null, shares },
+                        },
+                    });
+                } catch (err) {
+                    console.error(err);
+                    alert("No se pudo registrar la liquidación. Revisa tu conexión e inténtalo de nuevo.");
+                    return;
+                }
+
+                applyLocalChange({ upsert: row });
+                render();
+                showPaymentAnimation(debtor, amount, "Liquidación de la deuda");
+            }
+
+            // Mantiene el historial al día entre los teléfonos: consulta
             // cada pocos segundos mientras la app está visible (la respuesta es
             // un 304 vacío si nada cambió) y al volver a abrirla.
             const SYNC_INTERVAL_MS = 8000;
@@ -2261,6 +2409,7 @@
                         removeReceiptItem(Number(btn.dataset.index)),
                     ),
                 );
+                hydrateIcons(list);
                 recomputeReceiptMine(items);
             }
 
@@ -2292,13 +2441,7 @@
                 receiptOverride = { total, mine, debt };
 
                 document.getElementById("amount").value = total.toFixed(2);
-                document
-                    .getElementById("splitSection")
-                    .classList.add("hidden");
-                document.getElementById("splitToggle").checked = false;
-                document
-                    .getElementById("splitFields")
-                    .classList.add("hidden");
+                renderFormSplit();
 
                 const banner = document.getElementById(
                     "receiptAppliedBanner",
@@ -2306,6 +2449,7 @@
                 document.getElementById("receiptAppliedText").innerHTML = `
           <span class="material-symbols-outlined" style="font-size:16px">receipt_long</span>
           Factura: total ${fmtEuro(total)}, te toca ${fmtEuro(mine)}`;
+                hydrateIcons(banner);
                 banner.classList.remove("hidden");
                 banner.classList.add("flex");
 
@@ -2326,9 +2470,7 @@
                 );
                 banner.classList.add("hidden");
                 banner.classList.remove("flex");
-                document
-                    .getElementById("splitSection")
-                    .classList.remove("hidden");
+                renderFormSplit();
             }
 
             let hideTimeout = null;
@@ -2377,6 +2519,8 @@
 
             if (currentUser) {
                 initApp();
+            } else {
+                showLogin();
             }
 
             // manifest + service worker only work over http(s); both are no-ops (and noisy in

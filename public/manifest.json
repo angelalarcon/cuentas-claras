@@ -1,7 +1,7 @@
 {
-  "name": "El Payino y el Papi",
-  "short_name": "Payino y Papi",
-  "description": "Cuentas de gastos entre Angel y Nelson",
+  "name": "El Payino, el Papi y la Bruja",
+  "short_name": "Payino, Papi y Bruja",
+  "description": "Cuentas de gastos entre Angel, Nelson y Anaís",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

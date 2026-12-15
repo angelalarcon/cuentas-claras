@@ -1,8 +1,16 @@
 // API del historial + página principal con los datos ya incrustados.
-const USERS = ["Angel", "Nelson"];
+// Solo entran las cuentas de Google de ALLOWED_USERS (wrangler.jsonc).
+import {
+  allowedUsers,
+  handleAuth,
+  sessionUser,
+  unauthorized,
+} from "./auth.js";
+
+const USERS = ["Angel", "Nelson", "Anais"];
 const TYPES = ["expense", "settlement"];
 const COLUMNS =
-  "id, type, description, amount, paid_by, contribution, split_people, split_paid_parts, created_at";
+  "id, type, description, amount, paid_by, contribution, split_people, split_paid_parts, split, created_at";
 
 const json = (data, init = {}) =>
   new Response(JSON.stringify(data), {
@@ -55,6 +63,10 @@ function validate(body, { partial = false } = {}) {
   for (const k of ["split_people", "split_paid_parts"]) {
     if (has(k) && body[k] !== null && !isPosInt(body[k])) return `${k} inválido`;
   }
+  if (has("split") && body.split !== null) {
+    const error = validateSplit(body.split);
+    if (error) return error;
+  }
   if (!partial) {
     if (!TYPES.includes(body.type)) return "type inválido";
     if (!USERS.includes(body.paid_by)) return "paid_by inválido";
@@ -62,7 +74,39 @@ function validate(body, { partial = false } = {}) {
   return null;
 }
 
+// split = { parts: {persona: n}, fixed: número|null, shares: {persona: €} }
+function validateSplit(split) {
+  if (typeof split !== "object" || Array.isArray(split)) return "split inválido";
+  const okMap = (m, check) =>
+    m && typeof m === "object" && !Array.isArray(m) &&
+    Object.entries(m).every(([k, v]) => USERS.includes(k) && check(v));
+  if (!okMap(split.shares, (v) => typeof v === "number" && v >= 0 && v <= 1e7))
+    return "split.shares inválido";
+  if (split.parts !== undefined && split.parts !== null &&
+      !okMap(split.parts, (v) => isPosInt(v) && v <= 100))
+    return "split.parts inválido";
+  if (split.fixed !== undefined && split.fixed !== null &&
+      !(typeof split.fixed === "number" && split.fixed >= 0 && split.fixed <= 1e7))
+    return "split.fixed inválido";
+  return null;
+}
+
+const splitText = (split) =>
+  split
+    ? JSON.stringify({
+        parts: split.parts ?? null,
+        fixed: split.fixed ?? null,
+        shares: split.shares,
+      })
+    : null;
+
 async function handleApi(request, env, url) {
+  if (url.pathname === "/api/me") {
+    const user = await sessionUser(request, env);
+    return user ? json({ user }) : unauthorized();
+  }
+  if (!(await sessionUser(request, env))) return unauthorized();
+
   const match = url.pathname.match(/^\/api\/records(?:\/([\w-]+))?\/?$/);
   if (!match) return fail(404, "no encontrado");
   const id = match[1];
@@ -102,8 +146,8 @@ async function handleApi(request, env, url) {
         ? body.id
         : crypto.randomUUID();
     const row = await env.DB.prepare(
-      `INSERT INTO records (id, type, description, amount, paid_by, contribution, split_people, split_paid_parts)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO records (id, type, description, amount, paid_by, contribution, split_people, split_paid_parts, split)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (id) DO NOTHING
        RETURNING ${COLUMNS}`,
     )
@@ -116,6 +160,7 @@ async function handleApi(request, env, url) {
         body.contribution,
         body.split_people ?? null,
         body.split_paid_parts ?? null,
+        splitText(body.split),
       )
       .first();
     if (!row) {
@@ -132,11 +177,11 @@ async function handleApi(request, env, url) {
   if (id && method === "PATCH") {
     const error = validate(body, { partial: true });
     if (error) return fail(400, error);
-    const fields = ["description", "amount", "contribution", "split_people", "split_paid_parts"]
+    const fields = ["description", "amount", "contribution", "split_people", "split_paid_parts", "split"]
       .filter((k) => body[k] !== undefined);
     if (!fields.length) return fail(400, "nada que actualizar");
     const values = fields.map((k) =>
-      k === "description" ? body[k].trim() : body[k],
+      k === "description" ? body[k].trim() : k === "split" ? splitText(body[k]) : body[k],
     );
     const row = await env.DB.prepare(
       `UPDATE records SET ${fields.map((k) => `${k} = ?`).join(", ")}
@@ -155,23 +200,27 @@ async function handleApi(request, env, url) {
   return fail(405, "método no permitido");
 }
 
-// Incrusta el historial en el HTML para que la primera pintura ya tenga datos.
+const embed = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
+
+// Incrusta quién entró y, si hay sesión, el historial en el HTML para que la
+// primera pintura ya tenga datos.
 async function serveIndex(request, env, url) {
   const assetUrl = new URL("/", url);
+  const user = await sessionUser(request, env);
   const [asset, records] = await Promise.all([
     env.ASSETS.fetch(new Request(assetUrl, { headers: request.headers })),
-    listRecords(env).catch(() => null),
+    user ? listRecords(env).catch(() => null) : null,
   ]);
-  if (!asset.ok || !records) return asset;
+  if (!asset.ok) return asset;
   const html = await asset.text();
-  const payload = JSON.stringify({ at: Date.now(), rows: records }).replace(
-    /</g,
-    "\\u003c",
-  );
-  const out = html.replace(
-    "<!--INITIAL_RECORDS-->",
-    `<script>window.__INITIAL_RECORDS__=${payload}</script>`,
-  );
+  const auth = {
+    user,
+    configured: Boolean(env.GOOGLE_CLIENT_ID && env.SESSION_SECRET && Object.keys(allowedUsers(env)).length),
+  };
+  let inject = `<script>window.__AUTH__=${embed(auth)}</script>`;
+  if (records)
+    inject += `<script>window.__INITIAL_RECORDS__=${embed({ at: Date.now(), rows: records })}</script>`;
+  const out = html.replace("<!--INITIAL_RECORDS-->", inject);
   return new Response(out, {
     headers: {
       "content-type": "text/html; charset=utf-8",
@@ -184,6 +233,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname.startsWith("/auth/")) return await handleAuth(request, env, url);
       if (url.pathname.startsWith("/api/")) return await handleApi(request, env, url);
       if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
         return await serveIndex(request, env, url);

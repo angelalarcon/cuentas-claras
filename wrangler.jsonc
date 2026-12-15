@@ -8,7 +8,7 @@
     "binding": "ASSETS",
     // la página principal pasa por el Worker para incrustar el historial
     // en el HTML y que se vea al instante, sin esperar una segunda petición
-    "run_worker_first": ["/", "/index.html", "/api/*"]
+    "run_worker_first": ["/", "/index.html", "/api/*", "/auth/*"]
   },
   "d1_databases": [
     {
@@ -18,5 +18,18 @@
       "migrations_dir": "migrations"
     }
   ],
+  "vars": {
+    // ID de cliente OAuth de Google Cloud (tipo "Aplicación web"), con
+    // https://cuentas-claras.angelalarcon-aa.workers.dev/auth/callback como
+    // URI de redirección autorizado. SESSION_SECRET va como secreto:
+    // npx wrangler secret put SESSION_SECRET
+    "GOOGLE_CLIENT_ID": "",
+    // únicas cuentas de Google que pueden entrar, y quién es cada una
+    "ALLOWED_USERS": {
+      "angelalarcon.aa@gmail.com": "Angel",
+      "nerumarcano@gmail.com": "Nelson",
+      "anaislegonia@gmail.com": "Anais"
+    }
+  },
   "observability": { "enabled": true }
 }

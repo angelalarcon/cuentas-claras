@@ -57,6 +57,46 @@
                 transform-origin: 50% 22%;
             }
 
+            /* con un diálogo abierto, los personajes se esconden */
+            body:has(> .fixed.inset-0.z-50:not(.hidden)) #stage {
+                opacity: 0;
+                pointer-events: none;
+            }
+            /* título: la palabra de quien entró brilla en neón */
+            .neon-word {
+                --neon: #ff2fb4;
+                --core: #ffe3f6;
+                position: absolute;
+                inset: 0;
+                display: none;
+                pointer-events: none;
+                filter: drop-shadow(0 0 1.5px var(--neon))
+                    drop-shadow(0 0 5px var(--neon))
+                    drop-shadow(0 0 14px var(--neon));
+                animation: neon-flicker 7s infinite;
+            }
+            .neon-word > i {
+                position: absolute;
+                inset: 0;
+                background: var(--core);
+                -webkit-mask: var(--neon-mask) center / 100% 100% no-repeat;
+                mask: var(--neon-mask) center / 100% 100% no-repeat;
+            }
+            .neon-word[data-word="Nelson"] { --neon: #22d3ff; --core: #e0fbff; }
+            .neon-word[data-word="Angel"] { --neon: #ff2fb4; --core: #ffe3f6; }
+            .neon-word[data-word="Anais"] { --neon: #7dff3a; --core: #efffe2; }
+            body[data-user="Nelson"] .neon-word[data-word="Nelson"],
+            body[data-user="Angel"] .neon-word[data-word="Angel"],
+            body[data-user="Anais"] .neon-word[data-word="Anais"] {
+                display: block;
+            }
+            @keyframes neon-flicker {
+                0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+                20%, 24%, 55% { opacity: 0.35; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .neon-word { animation: none; }
+            }
             .fairy-title {
                 font-family: "Pirata One", cursive;
                 color: #c81e1e;
@@ -69,18 +109,19 @@
                     3px 4px 0 rgba(26, 26, 26, 0.25);
             }
 
-            /* reparto: tarjetas con la figura del pecho para arriba */
-            .split-step {
+            /* ---------- formulario de gasto ---------- */
+            .step-label {
                 display: flex;
                 align-items: center;
                 gap: 8px;
                 font-size: 14px;
+                font-weight: 500;
                 color: #202124;
                 margin-bottom: 8px;
             }
-            .split-num {
-                width: 20px;
-                height: 20px;
+            .step-num {
+                width: 22px;
+                height: 22px;
                 border-radius: 50%;
                 background: #1a73e8;
                 color: #fff;
@@ -91,104 +132,99 @@
                 justify-content: center;
                 flex-shrink: 0;
             }
-            .split-card {
-                position: relative;
-                display: block;
+            .step-hint {
+                font-size: 12px;
+                font-weight: 400;
+                color: #5f6368;
+            }
+            .amount-hero {
+                display: flex;
+                align-items: baseline;
+                justify-content: center;
+                gap: 6px;
+                border-bottom: 2px solid #dadce0;
+                padding: 2px 0 6px;
+                transition: border-color 0.15s;
+            }
+            .amount-hero:focus-within {
+                border-color: #1a73e8;
+            }
+            .amount-hero input {
                 width: 100%;
+                min-width: 0;
+                border: none;
+                outline: none;
+                background: transparent;
                 text-align: center;
-                border: 1px solid #dadce0;
-                border-radius: 12px;
-                padding: 8px 6px 6px;
+                font-size: 44px;
+                font-weight: 500;
+                letter-spacing: -0.5px;
+                color: #202124;
+                -moz-appearance: textfield;
+            }
+            .amount-hero input::-webkit-outer-spin-button,
+            .amount-hero input::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+            .amount-hero input::placeholder {
+                color: #bdc1c6;
+            }
+            .amount-hero span {
+                font-size: 26px;
+                color: #5f6368;
+            }
+
+            /* tarjetas con el nombre de cada uno (quién participa + monto) */
+            .who-card {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+                border: 1.5px solid #dadce0;
+                border-radius: 14px;
+                padding: 10px 8px 8px;
                 background: #fff;
-                color: #9aa0a6;
+                cursor: pointer;
+                user-select: none;
+                -webkit-tap-highlight-color: transparent;
                 transition:
                     border-color 0.15s,
-                    background 0.15s;
+                    background 0.15s,
+                    transform 0.1s;
             }
-            .split-card.on {
+            .who-card:active {
+                transform: scale(0.97);
+            }
+            .who-card.on {
                 border: 2px solid #1a73e8;
-                padding: 7px 5px 5px;
+                padding: 9.5px 7.5px 7.5px;
                 background: #f5f9ff;
-                color: #202124;
             }
-            .split-card .bust {
-                position: relative;
-                display: block;
-                width: 100%;
-                aspect-ratio: 1.4;
-                overflow: hidden;
-            }
-            .split-card .bust img {
-                position: absolute;
-                width: 143%;
-                max-width: none;
-                left: -21.5%;
-                transition:
-                    filter 0.15s,
-                    opacity 0.15s;
-            }
-            .split-card:not(.on) .bust img {
-                filter: grayscale(1);
-                opacity: 0.45;
-            }
-            .payer-pill {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                width: 100%;
-                padding: 6px 12px 6px 8px;
-                border: 1px solid #dadce0;
-                border-radius: 999px;
-                background: #fff;
-                transition: background 0.15s;
-            }
-            .payer-pill:hover {
-                background: #f1f3f4;
-            }
-            .payer-card {
-                flex-shrink: 0;
-                transform: rotate(-8deg);
-                transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-            }
-            .payer-pill:hover .payer-card,
-            .payer-pill[aria-expanded="true"] .payer-card {
-                transform: rotate(6deg) scale(1.12);
-            }
-            .payer-option {
-                display: block;
-                width: 100%;
-                text-align: center;
-                border: 1px solid #dadce0;
-                border-radius: 12px;
-                padding: 6px 4px 5px;
-                background: #fff;
-                color: #3c4043;
-            }
-            .payer-option.on {
-                border: 2px solid #e8458b;
-                padding: 5px 3px 4px;
+            .who-card.drop-target {
+                border-color: #e8458b;
                 background: #fdf2f7;
             }
-            .payer-option .bust {
-                position: relative;
-                display: block;
-                width: 100%;
-                aspect-ratio: 1.4;
-                overflow: hidden;
+            .who-name {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                font-size: 15px;
+                font-weight: 500;
+                color: #9aa0a6;
+                min-height: 20px;
             }
-            .payer-option .bust img {
-                position: absolute;
-                width: 143%;
-                max-width: none;
-                left: -21.5%;
+            .who-card.on .who-name {
+                color: #202124;
             }
-            .split-check {
+            .who-check {
                 position: absolute;
-                top: 6px;
-                right: 6px;
-                z-index: 1;
-                width: 20px;
-                height: 20px;
+                top: -7px;
+                right: -7px;
+                width: 22px;
+                height: 22px;
                 border-radius: 50%;
                 border: 1.5px solid #dadce0;
                 background: #fff;
@@ -197,9 +233,179 @@
                 justify-content: center;
                 color: #fff;
             }
-            .split-card.on .split-check {
+            .who-card.on .who-check {
                 border: none;
                 background: #1a73e8;
+            }
+            .who-amount {
+                position: relative;
+            }
+            .who-amount input {
+                width: 100%;
+                border-radius: 8px;
+                border: 1px solid transparent;
+                background: #e8f0fe;
+                color: #1967d2;
+                text-align: center;
+                font-size: 15px;
+                padding: 6px 16px 6px 4px;
+                outline: none;
+            }
+            .who-amount input.manual {
+                background: #1a73e8;
+                color: #fff;
+                font-weight: 500;
+            }
+            .who-amount input:focus {
+                border-color: #1a73e8;
+                background: #fff;
+                color: #202124;
+            }
+            .who-amount .eur {
+                position: absolute;
+                right: 8px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 13px;
+                color: inherit;
+                opacity: 0.7;
+                pointer-events: none;
+            }
+            .who-amount input.manual + .eur {
+                color: #fff;
+            }
+            .who-off {
+                text-align: center;
+                font-size: 12px;
+                color: #bdc1c6;
+                padding: 7px 0;
+            }
+
+            /* "¿quién pagó?" en el diálogo de edición: fichas donde cae la tarjeta */
+            .payer-chip {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                min-height: 40px;
+                border: 1.5px dashed #dadce0;
+                border-radius: 12px;
+                font-size: 14px;
+                color: #5f6368;
+                background: #fff;
+            }
+            .payer-chip.on {
+                border: 1.5px solid #e8458b;
+                background: #fdf2f7;
+                color: #202124;
+                font-weight: 500;
+            }
+            .payer-chip.drop-target {
+                border-style: solid;
+                border-color: #e8458b;
+                background: #fdf2f7;
+            }
+
+            /* ---------- tarjeta de crédito arrastrable ---------- */
+            .pay-card {
+                display: block;
+                touch-action: none;
+                cursor: grab;
+                filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+                -webkit-tap-highlight-color: transparent;
+            }
+            .pay-card svg {
+                display: block;
+                transform: rotate(-10deg);
+                animation: cardWiggle 2.8s ease-in-out infinite;
+            }
+            @keyframes cardWiggle {
+                0%,
+                80%,
+                100% {
+                    transform: rotate(-10deg);
+                }
+                85% {
+                    transform: rotate(-2deg) scale(1.06);
+                }
+                90% {
+                    transform: rotate(-16deg) scale(1.06);
+                }
+                95% {
+                    transform: rotate(-6deg);
+                }
+            }
+            .pay-card.landed svg {
+                animation: cardLand 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            @keyframes cardLand {
+                from {
+                    transform: rotate(10deg) scale(1.5);
+                }
+                to {
+                    transform: rotate(-10deg) scale(1);
+                }
+            }
+            .pay-card-ghost {
+                position: fixed;
+                z-index: 60;
+                pointer-events: none;
+                transform: translate(-50%, -50%) scale(1.25);
+                filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3));
+            }
+            .pay-card-ghost svg {
+                transform: rotate(8deg);
+            }
+
+            /* ---------- personajes asomados al fondo de la pantalla ---------- */
+            #stage {
+                position: fixed;
+                left: 50%;
+                bottom: 0;
+                z-index: 20;
+                width: min(100vw, 576px);
+                height: 0;
+                transform: translateX(-50%);
+            }
+            .peeker {
+                position: absolute;
+                bottom: 0;
+                width: 38%;
+                aspect-ratio: 400 / 365;
+                transform: translateY(calc((1 - var(--peek)) * 100%));
+                transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .peeker.up {
+                transform: translateY(calc((1 - var(--rise)) * 100%));
+            }
+            .peeker img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                pointer-events: none;
+                user-select: none;
+                -webkit-user-drag: none;
+                transition: filter 0.3s;
+            }
+            .peeker:not(.up) img {
+                filter: saturate(0.85);
+            }
+            .peeker.drop-target img {
+                filter: drop-shadow(0 0 10px rgba(232, 69, 139, 0.85));
+            }
+            .peeker .pay-card {
+                position: absolute;
+                top: var(--card-top, 0%);
+                left: 50%;
+                z-index: 1;
+                transform: translate(-50%, -85%);
+            }
+            /* espacio al final de la página para que nada quede debajo de ellos */
+            body.has-stage {
+                padding-bottom: calc(min(100vw, 576px) * 0.38 * 0.9125 * 0.72 + 28px);
             }
 
             .chevron {
@@ -262,22 +468,37 @@
         <div id="tsparticles"></div>
         <div class="max-w-xl mx-auto px-4 py-10 sm:py-14">
             <!-- header -->
-            <header class="mb-2">
-                <img
-                    src="assets/logo.webp"
-                    width="676"
-                    height="369"
-                    fetchpriority="high"
-                    alt="El Payino, el Papi y la Bruja"
-                    class="-mb-20 w-auto"
-                    onerror="
-                        this.style.display = 'none';
-                        this.nextElementSibling.style.display = 'flex';
-                    "
-                />
+            <header class="relative mb-2">
+                <a
+                    href="/auth/logout"
+                    id="logoutLink"
+                    class="hidden absolute right-0 top-0 z-10 items-center gap-1.5 rounded-full bg-surface/80 elevation-1 px-3 py-1.5 text-xs text-onsurfaceVariant hover:text-onsurface transition"
+                    title="Cerrar sesión"
+                >
+                    <span class="material-symbols-outlined" style="font-size: 16px">logout</span>
+                    Salir
+                </a>
+                <div id="titleWrap" class="relative">
+                    <img
+                        src="assets/logo.webp"
+                        width="676"
+                        height="369"
+                        fetchpriority="high"
+                        alt="El Padrino, el Papi y la Bruja"
+                        class="block w-full h-auto"
+                        onerror="
+                            this.parentNode.style.display = 'none';
+                            this.parentNode.nextElementSibling.style.display = 'flex';
+                        "
+                    />
+                    <!-- la palabra de quien tiene la sesión se enciende en neón -->
+                    <div class="neon-word" data-word="Nelson" style="--neon-mask: url(assets/title-padrino.webp)"><i></i></div>
+                    <div class="neon-word" data-word="Angel" style="--neon-mask: url(assets/title-papi.webp)"><i></i></div>
+                    <div class="neon-word" data-word="Anais" style="--neon-mask: url(assets/title-bruja.webp)"><i></i></div>
+                </div>
                 <h1 class="fairy-title hidden items-baseline flex-wrap gap-x-2">
                     <span class="text-lg sm:text-xl">El</span>
-                    <span class="text-4xl sm:text-5xl">Payino</span>
+                    <span class="text-4xl sm:text-5xl">Padrino</span>
                     <span class="text-lg sm:text-xl">el</span>
                     <span class="text-4xl sm:text-5xl">Papi</span>
                     <span class="text-lg sm:text-xl">y la</span>
@@ -310,51 +531,7 @@
 
             <!-- main app: shown once a valid user is chosen via URL -->
             <div id="app" class="hidden">
-                <!-- hero image of the current user + balance badge, top right -->
                 <div class="mb-6">
-                    <div class="flex justify-end overflow-hidden h-28">
-                        <div id="heroWrap" class="relative">
-                            <button
-                                id="heroBtn"
-                                class="block w-40 h-40 sm:w-48 sm:h-48"
-                            >
-                                <img
-                                    id="heroImg"
-                                    src=""
-                                    alt=""
-                                    class="w-full h-full object-contain"
-                                />
-                                <div
-                                    id="heroFallback"
-                                    class="hidden w-full h-full items-center justify-center material-symbols-outlined text-onsurfaceVariant"
-                                    style="font-size: 96px"
-                                >
-                                    person
-                                </div>
-                            </button>
-                            <div
-                                id="userMenuDropdown"
-                                class="hidden absolute right-0 top-full bg-surface rounded-lg elevation-2 py-1 w-52 z-30 text-left"
-                            >
-                                <p
-                                    id="userMenuName"
-                                    class="px-4 pt-2 pb-1 text-xs text-onsurfaceVariant"
-                                ></p>
-                                <a
-                                    href="/auth/logout"
-                                    id="logoutLink"
-                                    class="flex items-center gap-3 px-4 py-2.5 text-sm text-onsurface hover:bg-bg transition"
-                                >
-                                    <span
-                                        class="material-symbols-outlined text-onsurfaceVariant"
-                                        style="font-size: 20px"
-                                        >logout</span
-                                    >
-                                    Cerrar sesión
-                                </a>
-                            </div>
-                        </div>
-                    </div>
                     <!-- quién le debe a quién (deudas ya simplificadas) -->
                     <div
                         id="balanceList"
@@ -377,145 +554,58 @@
 
                 <!-- add expense form -->
                 <section class="bg-surface rounded-2xl elevation-1 p-5 mb-4">
-                    <h2
-                        class="flex items-center gap-2 text-base font-medium text-onsurface mb-4"
-                    >
-                        <span class="material-symbols-outlined text-gblue"
-                            >add_circle</span
-                        >
-                        Agregar un gasto
-                    </h2>
-                    <form id="expenseForm" class="space-y-3">
-                        <div class="relative">
-                            <span
-                                class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-onsurfaceVariant"
-                                style="font-size: 20px"
-                                >receipt_long</span
-                            >
-                            <input
-                                id="description"
-                                type="text"
-                                placeholder="¿En qué gastaste?"
-                                maxlength="80"
-                                required
-                                class="w-full rounded-lg border border-outline pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-gblue focus:ring-2 focus:ring-gblue-light"
-                            />
-                        </div>
-                        <div class="relative">
-                            <span
-                                class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-onsurfaceVariant"
-                                style="font-size: 20px"
-                                >euro</span
-                            >
+                    <form id="expenseForm" novalidate>
+                        <p class="step-label">
+                            <span class="step-num">1</span>¿Cuánto fue?
+                        </p>
+                        <label class="amount-hero">
                             <input
                                 id="amount"
                                 type="number"
+                                inputmode="decimal"
                                 step="0.01"
                                 min="0.01"
-                                placeholder="Monto total de la cuenta"
+                                placeholder="0,00"
+                                aria-label="Cuánto fue"
                                 required
-                                class="w-full rounded-lg border border-outline pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-gblue focus:ring-2 focus:ring-gblue-light"
                             />
-                        </div>
+                            <span>€</span>
+                        </label>
 
-                        <div class="relative">
+                        <p class="step-label mt-5">
+                            <span class="step-num">2</span>¿Qué fue?
+                        </p>
+                        <input
+                            id="description"
+                            type="text"
+                            placeholder="Cena, súper, taxi…"
+                            maxlength="80"
+                            required
+                            class="w-full rounded-xl border border-outline px-4 py-3 text-base focus:outline-none focus:border-gblue focus:ring-2 focus:ring-gblue-light"
+                        />
+
+                        <div id="splitSection" class="mt-5"></div>
+
+                        <div
+                            class="flex items-center gap-3 mt-5 pt-4 border-t border-outline/60"
+                        >
+                            <p
+                                id="formSummary"
+                                class="flex-1 text-sm text-onsurfaceVariant"
+                            ></p>
                             <button
-                                type="button"
-                                id="receiptBtn"
-                                class="w-full flex items-center justify-center gap-2 border border-dashed border-outline rounded-lg py-2.5 text-sm font-medium text-gblue hover:bg-gblue-light transition"
+                                id="submitBtn"
+                                type="submit"
+                                class="shrink-0 flex items-center gap-2 bg-gblue hover:bg-gblue-dark text-white font-medium text-sm px-5 py-3 rounded-full elevation-1 hover-elevation-2 transition"
                             >
                                 <span
                                     class="material-symbols-outlined"
                                     style="font-size: 20px"
-                                    >photo_camera</span
+                                    >payments</span
                                 >
-                                Analizar factura con foto
-                            </button>
-                            <div
-                                id="receiptMenu"
-                                class="hidden absolute left-0 top-full mt-1 bg-surface rounded-lg elevation-2 py-1 w-56 z-30"
-                            >
-                                <button
-                                    type="button"
-                                    id="receiptTakePhoto"
-                                    class="w-full text-left flex items-center gap-3 px-4 py-2.5 text-sm text-onsurface hover:bg-bg transition"
-                                >
-                                    <span
-                                        class="material-symbols-outlined text-onsurfaceVariant"
-                                        style="font-size: 20px"
-                                        >photo_camera</span
-                                    >
-                                    Tomar foto
-                                </button>
-                                <button
-                                    type="button"
-                                    id="receiptChooseFile"
-                                    class="w-full text-left flex items-center gap-3 px-4 py-2.5 text-sm text-onsurface hover:bg-bg transition"
-                                >
-                                    <span
-                                        class="material-symbols-outlined text-onsurfaceVariant"
-                                        style="font-size: 20px"
-                                        >image</span
-                                    >
-                                    Elegir archivo
-                                </button>
-                            </div>
-                            <input
-                                type="file"
-                                id="receiptCameraInput"
-                                accept="image/*"
-                                capture="environment"
-                                class="hidden"
-                            />
-                            <input
-                                type="file"
-                                id="receiptFileInput"
-                                accept="image/*"
-                                class="hidden"
-                            />
-                        </div>
-
-                        <div
-                            id="receiptAppliedBanner"
-                            class="hidden items-center justify-between gap-2 bg-gblue-light text-gblue text-xs rounded-lg px-3 py-2"
-                        >
-                            <span
-                                id="receiptAppliedText"
-                                class="flex items-center gap-1.5"
-                            >
-                                <span
-                                    class="material-symbols-outlined"
-                                    style="font-size: 16px"
-                                    >receipt_long</span
-                                >
-                            </span>
-                            <button
-                                type="button"
-                                id="receiptClearBtn"
-                                class="material-symbols-outlined hover:text-gred transition"
-                                style="font-size: 16px"
-                            >
-                                close
+                                <span id="submitBtnText">Guardar</span>
                             </button>
                         </div>
-
-                        <div
-                            id="splitSection"
-                            class="border border-outline rounded-lg p-3"
-                        ></div>
-
-                        <button
-                            id="submitBtn"
-                            type="submit"
-                            class="w-full flex items-center justify-center gap-2 bg-gblue hover:bg-gblue-dark text-white font-medium text-sm py-2.5 rounded-lg elevation-1 hover-elevation-2 transition"
-                        >
-                            <span
-                                class="material-symbols-outlined"
-                                style="font-size: 20px"
-                                >payments</span
-                            >
-                            <span id="submitBtnText">Agregar gasto</span>
-                        </button>
                     </form>
                 </section>
 
@@ -591,67 +681,6 @@
             </div>
         </div>
 
-        <!-- receipt analysis: photo upload, on-device OCR item extraction, checkbox selection -->
-        <div
-            id="receiptOverlay"
-            class="fixed inset-0 z-50 hidden items-center justify-center bg-[rgba(32,33,36,.6)] p-4"
-        >
-            <div
-                class="bg-surface rounded-2xl elevation-3 p-5 max-w-sm w-full max-h-[85vh] overflow-y-auto"
-            >
-                <h3 class="text-base font-medium text-onsurface mb-1">
-                    Selecciona lo que te toca pagar
-                </h3>
-                <p
-                    id="receiptStatus"
-                    class="text-sm text-onsurfaceVariant mb-3"
-                >
-                    Leyendo la factura...
-                </p>
-                <ul
-                    id="receiptItemsList"
-                    class="divide-y divide-outline/60 mb-3"
-                ></ul>
-                <p
-                    id="receiptTotalMismatchWarning"
-                    class="hidden text-xs text-gyellow bg-gyellow/10 rounded-lg px-3 py-2 mb-3"
-                ></p>
-                <div
-                    id="receiptTotals"
-                    class="hidden border-t border-outline pt-3 space-y-1 mb-4"
-                >
-                    <div
-                        class="flex items-center justify-between text-sm text-onsurfaceVariant"
-                    >
-                        <span>Total de la factura</span>
-                        <span id="receiptTotalText">0.00 €</span>
-                    </div>
-                    <div
-                        class="flex items-center justify-between text-sm font-medium text-onsurface"
-                    >
-                        <span>Te toca pagar</span>
-                        <span id="receiptMineText">0.00 €</span>
-                    </div>
-                </div>
-                <div class="flex gap-2">
-                    <button
-                        type="button"
-                        id="receiptCancelBtn"
-                        class="flex-1 py-2.5 rounded-lg border border-outline text-sm font-medium text-onsurface hover:bg-bg transition"
-                    >
-                        Cancelar
-                    </button>
-                    <button
-                        type="button"
-                        id="receiptConfirmBtn"
-                        class="hidden flex-1 py-2.5 rounded-lg bg-gblue hover:bg-gblue-dark text-white text-sm font-medium transition"
-                    >
-                        Usar estos datos
-                    </button>
-                </div>
-            </div>
-        </div>
-
         <!-- expense detail / edit dialog: opened by clicking a history item -->
         <div
             id="expenseDetailOverlay"
@@ -697,10 +726,8 @@
                         />
                     </div>
 
-                    <div
-                        id="expenseDetailSplit"
-                        class="border border-outline rounded-lg p-3"
-                    ></div>
+                    <div id="expenseDetailSplit" class="pt-1"></div>
+                    <p id="expenseDetailSummary" class="text-sm"></p>
 
                 </div>
 
@@ -765,7 +792,7 @@
 
         <!--INITIAL_RECORDS-->
         <script>
-            // Las librerías pesadas (animaciones y OCR) se cargan solo cuando
+            // Las librerías pesadas (animaciones) se cargan solo cuando
             // hacen falta, para que la página se muestre al instante.
             const scriptPromises = {};
             function loadScript(src) {
@@ -788,9 +815,6 @@
                 "https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js";
             const CONFETTI_SRC =
                 "https://cdn.jsdelivr.net/npm/tsparticles-confetti@2.12.0/tsparticles.confetti.bundle.min.js";
-            const TESSERACT_SRC =
-                "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-
             function confetti(options) {
                 loadScript(CONFETTI_SRC)
                     .then(() => window.confetti(options))
@@ -895,18 +919,27 @@
                     img: "assets/angel.webp",
                     title: "Angel pagó",
                     bustTop: "-4%",
+                    peek: 0.33, // hasta los ojos
+                    rise: 0.62, // cara y manos
+                    cardTop: "6%",
                 },
                 Nelson: {
                     name: "Nelson",
                     img: "assets/nelson.webp",
                     title: "Nelson pagó",
                     bustTop: "-3%",
+                    peek: 0.32,
+                    rise: 0.6,
+                    cardTop: "4%",
                 },
                 Anais: {
                     name: "Anaís",
                     img: "assets/anais.webp",
                     title: "Anaís pagó",
                     bustTop: "-24%",
+                    peek: 0.4,
+                    rise: 0.7,
+                    cardTop: "16%",
                 },
             };
             const nameOf = (who) => (USERS[who] ? USERS[who].name : who);
@@ -1008,11 +1041,6 @@
             }
 
             let records = [];
-            let receiptOverride = null; // { total, mine, debt } once a receipt has been analyzed and confirmed
-            let receiptAnalyzedItems = []; // [{ name, price }] currently listed in the receipt modal (OCR + manual edits)
-            let receiptAnalyzedTotal = 0; // total amount for the items currently listed
-            let receiptPrintedTotal = null; // the receipt's own printed total, if OCR found one — cross-check only, never used in the math
-
             function parseSplit(text) {
                 if (!text) return null;
                 if (typeof text === "object") return text;
@@ -1049,15 +1077,20 @@
             const fmtInput = (n) =>
                 Number.isFinite(n) ? n.toFixed(2).replace(".", ",") : "";
             // tarjeta de crédito ilustrada para elegir quién pagó
-            const CARD_SVG = `<svg class="payer-card" viewBox="0 0 40 28" width="34" height="24" aria-hidden="true">
-              <defs><linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset=".55" stop-color="#e8458b"/><stop offset="1" stop-color="#ffb13b"/></linearGradient></defs>
-              <rect x="1" y="1" width="38" height="26" rx="5" fill="url(#cardGrad)" stroke="#2b2b2b" stroke-width="1.5"/>
+            let cardSvgId = 0;
+            function cardSvg(width) {
+                const id = `cardGrad${++cardSvgId}`;
+                return `<svg viewBox="0 0 40 28" width="${width}" height="${Math.round((width * 28) / 40)}" aria-hidden="true">
+              <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset=".55" stop-color="#e8458b"/><stop offset="1" stop-color="#ffb13b"/></linearGradient></defs>
+              <rect x="1" y="1" width="38" height="26" rx="5" fill="url(#${id})" stroke="#2b2b2b" stroke-width="1.5"/>
               <rect x="1" y="6" width="38" height="4" fill="#2b2b2b" opacity=".75"/>
               <rect x="6" y="13" width="8" height="6" rx="1.5" fill="#ffd966" stroke="#a87b26" stroke-width="1"/>
               <path d="M8.5 13v6M6 16h8" stroke="#a87b26" stroke-width=".8"/>
               <circle cx="28" cy="20" r="3.2" fill="#ffffff" opacity=".85"/><circle cx="32" cy="20" r="3.2" fill="#ffd966" opacity=".9"/>
               <path d="M33 11.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#fff"/>
             </svg>`;
+            }
+            // tarjeta de crédito mini (marca a quien pagó)
             const MINI_CARD_SVG = `<svg viewBox="0 0 40 28" width="14" height="10" aria-hidden="true"><rect x="1" y="1" width="38" height="26" rx="5" fill="#e8458b" stroke="#2b2b2b" stroke-width="2"/><rect x="1" y="6" width="38" height="5" fill="#2b2b2b" opacity=".75"/><rect x="6" y="14" width="9" height="7" rx="1.5" fill="#ffd966"/></svg>`;
             const CHECK_SVG =
                 '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
@@ -1144,9 +1177,24 @@
             //  2. cuánto le toca a cada uno (por defecto, partes iguales; si
             //     se cambia el monto de alguien, el resto se reparte solo
             //     entre los que no se han tocado a mano)
+            // Editor de reparto:
+            //  - quién pagó: una tarjeta de crédito que se arrastra (o se toca
+            //    el destino) hasta quien pagó
+            //  - quién participa: tarjetas con el nombre; cada una lleva el
+            //    monto que le toca. Por defecto, partes iguales; si se cambia
+            //    el monto de alguien, el resto se reparte entre los demás.
+            // `stage`: personajes asomados al fondo de la pantalla (formulario
+            // principal); sin stage, quién pagó se elige con fichas.
             function createSplitEditor(
                 root,
-                { payer, getTotal, defaultSelection = null, onPayerChange = null },
+                {
+                    payer,
+                    getTotal,
+                    summaryEl,
+                    stage = null,
+                    stepOffset = 0,
+                    defaultSelection = null,
+                },
             ) {
                 const s = {
                     payer,
@@ -1156,28 +1204,18 @@
                     touched: false, // se tocó a mano quién participa o algún monto
                 };
                 const getPayer = () => s.payer;
+                const n = (i) => i + stepOffset;
                 root.innerHTML = `
-            <button type="button" class="js-payer payer-pill" aria-expanded="false">
-              ${CARD_SVG}
-              <span class="text-sm text-onsurface">Pagó <b class="js-payer-name font-medium"></b></span>
-              <span class="text-xs font-medium text-gblue ml-auto">Cambiar</span>
-            </button>
-            <div class="js-payer-menu hidden grid grid-cols-3 gap-2 mt-2"></div>
-            <p class="split-step mt-4"><span class="split-num">1</span>¿Quiénes participan?</p>
-            <div class="js-cards grid grid-cols-3 gap-2"></div>
-            <p class="split-step mt-4" style="margin-bottom: 2px"><span class="split-num">2</span>¿Cuánto le toca a cada uno?</p>
-            <p class="text-xs text-onsurfaceVariant mb-2 ml-7">Si cambias un monto, el resto se reparte solo.</p>
-            <div class="js-amounts space-y-2"></div>
-            <div class="flex items-start justify-between gap-3 mt-3">
-              <p class="js-summary text-xs text-onsurfaceVariant"></p>
-              <button type="button" class="js-reset hidden shrink-0 text-xs font-medium text-gblue hover:underline">Partes iguales</button>
-            </div>`;
+            <p class="step-label"><span class="step-num">${n(1)}</span>¿Quién pagó?
+              <span class="step-hint ml-auto">${stage ? "Arrastra la tarjeta hasta su personaje" : "Arrastra o toca"}</span></p>
+            ${stage ? `<p class="text-sm text-onsurfaceVariant mb-1">Pagó <b class="js-payer-name font-medium text-onsurface"></b> <span class="text-xs">· la tarjeta está abajo, encima de su cabeza</span></p>` : `<div class="js-payer-chips flex gap-2"></div>`}
+            <p class="step-label mt-5"><span class="step-num">${n(2)}</span>¿Entre quiénes?
+              <button type="button" class="js-reset hidden ml-auto text-xs font-medium text-gblue hover:underline">Partes iguales</button></p>
+            <div class="js-cards grid grid-cols-3 gap-2.5"></div>
+            <p class="text-xs text-onsurfaceVariant mt-2">Toca a alguien para incluirlo o quitarlo. Si cambias un monto, el resto se reparte solo.</p>`;
                 const cardsEl = root.querySelector(".js-cards");
-                const amountsEl = root.querySelector(".js-amounts");
-                const summaryEl = root.querySelector(".js-summary");
                 const resetBtn = root.querySelector(".js-reset");
-                const payerBtn = root.querySelector(".js-payer");
-                const payerMenu = root.querySelector(".js-payer-menu");
+                const chipsEl = root.querySelector(".js-payer-chips");
                 const inc = () => PEOPLE.filter((p) => s.included.has(p));
 
                 function applyDefaultSelection() {
@@ -1189,40 +1227,17 @@
                     s.touched = false;
                 }
 
-                function renderPayer() {
-                    root.querySelector(".js-payer-name").textContent = nameOf(s.payer);
-                    payerMenu.innerHTML = PEOPLE.map(
-                        (p) => `<button type="button" data-payer="${p}" class="payer-option ${p === s.payer ? "on" : ""}">
-                <span class="bust"><img src="${USERS[p].img}" alt="" style="top:${USERS[p].bustTop}"></span>
-                <span class="block text-xs font-medium mt-1">${USERS[p].name}</span>
-              </button>`,
-                    ).join("");
-                    payerMenu.querySelectorAll("button[data-payer]").forEach((btn) =>
-                        btn.addEventListener("click", () => {
-                            togglePayerMenu(false);
-                            setPayer(btn.dataset.payer);
-                        }),
-                    );
-                }
-
-                function togglePayerMenu(open) {
-                    payerMenu.classList.toggle("hidden", !open);
-                    payerBtn.setAttribute("aria-expanded", String(open));
-                }
-
                 function setPayer(p) {
-                    if (p === s.payer) return;
+                    if (!USERS[p] || p === s.payer) {
+                        renderPayer(true);
+                        return;
+                    }
                     s.payer = p;
-                    // si no se ha tocado nada, se usa lo habitual de quien paga
+                    // sin tocar nada: lo habitual cuando paga esa persona
                     if (!s.touched && defaultSelection) applyDefaultSelection();
                     recalc();
-                    render();
-                    if (onPayerChange) onPayerChange(p);
+                    render(true);
                 }
-
-                payerBtn.addEventListener("click", () =>
-                    togglePayerMenu(payerMenu.classList.contains("hidden")),
-                );
 
                 function recalc() {
                     const total = toCents(getTotal() || 0);
@@ -1257,16 +1272,15 @@
                         return {
                             error: `Los montos suman ${fmtEuro(sum / 100)}, pero el total es ${fmtEuro(total)}.`,
                         };
-                    const payer = getPayer();
                     const shares = {};
                     let debt = 0;
                     for (const p of people) {
-                        if (p === payer || !(s.amounts[p] > 0)) continue;
+                        if (p === s.payer || !(s.amounts[p] > 0)) continue;
                         shares[p] = round2(s.amounts[p]);
                         debt += shares[p];
                     }
                     if (!Object.keys(shares).length)
-                        return { error: "Solo participa quien paga: nadie debería nada." };
+                        return { error: "Solo participa quien pagó: nadie debería nada." };
                     const amounts = {};
                     for (const p of people) amounts[p] = round2(s.amounts[p]);
                     return { shares, debt: round2(debt), amounts, payer: s.payer };
@@ -1275,73 +1289,85 @@
                 function updateSummary() {
                     const r = result();
                     resetBtn.classList.toggle("hidden", !s.locked.length);
+                    if (!summaryEl) return;
                     if (r.empty) {
-                        summaryEl.textContent = "Escribe el monto total para ver el reparto.";
-                        summaryEl.className = "js-summary text-xs text-onsurfaceVariant";
+                        summaryEl.textContent = "Escribe cuánto fue para ver el reparto.";
+                        summaryEl.className = "text-sm text-onsurfaceVariant";
                         return;
                     }
                     if (r.error) {
                         summaryEl.textContent = r.error;
-                        summaryEl.className = "js-summary text-xs text-gred";
+                        summaryEl.className = "text-sm text-gred";
                         return;
                     }
-                    const payer = getPayer();
                     const verb =
-                        payer === currentUser ? "te debe" : `le debe a ${nameOf(payer)}`;
+                        s.payer === currentUser ? "te debe" : `le debe a ${nameOf(s.payer)}`;
                     summaryEl.innerHTML = Object.entries(r.shares)
                         .map(
                             ([p, amt]) =>
-                                `${nameOf(p)} ${verb} <b class="font-medium text-onsurface whitespace-nowrap">${fmtEuro(amt)}</b>`,
+                                `<span class="block">${nameOf(p)} ${verb} <b class="font-medium text-onsurface whitespace-nowrap">${fmtEuro(amt)}</b></span>`,
                         )
-                        .join(" · ");
-                    summaryEl.className = "js-summary text-xs text-onsurfaceVariant";
+                        .join("");
+                    summaryEl.className = "text-sm text-onsurfaceVariant";
+                }
+
+                // la tarjeta: en el personaje de quien pagó (stage) o en su ficha
+                function renderPayer(landed = false) {
+                    if (stage) {
+                        root.querySelector(".js-payer-name").textContent = nameOf(s.payer);
+                        stage.update(s.payer, s.included, landed);
+                        return;
+                    }
+                    chipsEl.innerHTML = PEOPLE.map(
+                        (p) => `<button type="button" data-drop-person="${p}" class="payer-chip ${p === s.payer ? "on" : ""}">
+                ${p === s.payer ? payCardHtml(30) : ""}${USERS[p].name}</button>`,
+                    ).join("");
+                    chipsEl.querySelectorAll("[data-drop-person]").forEach((el) =>
+                        el.addEventListener("click", () => setPayer(el.dataset.dropPerson)),
+                    );
+                    const card = chipsEl.querySelector(".pay-card");
+                    if (card) {
+                        if (landed) card.classList.add("landed");
+                        makeCardDraggable(card, chipsEl, setPayer);
+                    }
                 }
 
                 function renderCards() {
-                    const payer = getPayer();
                     cardsEl.innerHTML = PEOPLE.map((p) => {
-                        const u = USERS[p];
                         const on = s.included.has(p);
-                        return `<button type="button" data-person="${p}" aria-pressed="${on}" class="split-card ${on ? "on" : ""}">
-                <span class="split-check">${on ? CHECK_SVG : ""}</span>
-                <span class="bust"><img src="${u.img}" alt="" style="top:${u.bustTop}"></span>
-                <span class="block text-sm font-medium mt-1">${u.name}</span>
-                <span class="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wide text-onsurfaceVariant h-3.5">${p === payer ? `${MINI_CARD_SVG} pagó` : ""}</span>
-              </button>`;
+                        return `<div role="button" tabindex="0" data-person="${p}" aria-pressed="${on}" class="who-card ${on ? "on" : ""}">
+                <span class="who-check">${on ? CHECK_SVG : ""}</span>
+                <span class="who-name">${USERS[p].name}${p === s.payer ? ` <span title="Pagó">${MINI_CARD_SVG}</span>` : ""}</span>
+                ${
+                    on
+                        ? `<span class="who-amount"><input data-person="${p}" type="text" inputmode="decimal" autocomplete="off" aria-label="Lo que le toca a ${USERS[p].name}"><span class="eur">€</span></span>`
+                        : `<span class="who-off">No participa</span>`
+                }
+              </div>`;
                     }).join("");
-                    cardsEl.querySelectorAll("button[data-person]").forEach((btn) =>
-                        btn.addEventListener("click", () => {
-                            const p = btn.dataset.person;
+                    cardsEl.querySelectorAll(".who-card").forEach((card) => {
+                        const toggle = () => {
+                            const p = card.dataset.person;
                             s.touched = true;
                             if (s.included.has(p)) s.included.delete(p);
                             else s.included.add(p);
                             s.locked = s.locked.filter((x) => x !== p);
                             recalc();
                             render();
-                        }),
-                    );
-                }
-
-                function renderAmounts() {
-                    const payer = getPayer();
-                    const people = inc();
-                    if (!people.length) {
-                        amountsEl.innerHTML = `<p class="text-xs text-onsurfaceVariant">Toca a alguien arriba para incluirlo.</p>`;
-                        return;
-                    }
-                    amountsEl.innerHTML = people
-                        .map(
-                            (p) => `<label class="flex items-center gap-3">
-                <span class="flex-1 text-sm text-onsurface">${USERS[p].name}${p === payer ? ' <span class="text-xs text-onsurfaceVariant">(pagó)</span>' : ""}</span>
-                <span class="relative w-32 shrink-0">
-                  <input data-person="${p}" type="text" inputmode="decimal" autocomplete="off" aria-label="Monto de ${USERS[p].name}"
-                    class="w-full rounded-lg border border-outline pl-3 pr-7 py-2 text-sm text-right focus:outline-none focus:border-gblue focus:ring-2 focus:ring-gblue-light">
-                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-onsurfaceVariant pointer-events-none">€</span>
-                </span>
-              </label>`,
-                        )
-                        .join("");
-                    amountsEl.querySelectorAll("input[data-person]").forEach((input) => {
+                        };
+                        card.addEventListener("click", (e) => {
+                            if (e.target.closest("input")) return;
+                            toggle();
+                        });
+                        card.addEventListener("keydown", (e) => {
+                            if (e.target.closest("input")) return;
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                toggle();
+                            }
+                        });
+                    });
+                    cardsEl.querySelectorAll("input[data-person]").forEach((input) => {
                         input.addEventListener("input", () => onAmountInput(input));
                         input.addEventListener("blur", () => syncInputs());
                         input.addEventListener("focus", () => input.select());
@@ -1349,17 +1375,15 @@
                     syncInputs();
                 }
 
-                // pinta los montos; los calculados solos se ven más suaves
+                // pinta los montos; los cambiados a mano se ven en azul fuerte
                 function syncInputs(except = null) {
-                    amountsEl.querySelectorAll("input[data-person]").forEach((input) => {
+                    const hasTotal = getTotal() > 0;
+                    cardsEl.querySelectorAll("input[data-person]").forEach((input) => {
                         const p = input.dataset.person;
-                        const hasTotal = getTotal() > 0;
                         if (input !== except)
                             input.value = hasTotal ? fmtInput(s.amounts[p]) : "";
-                        const manual = s.locked.includes(p);
-                        input.classList.toggle("font-medium", manual);
-                        input.classList.toggle("text-onsurface", manual);
-                        input.classList.toggle("text-onsurfaceVariant", !manual);
+                        input.placeholder = hasTotal ? "" : "—";
+                        input.classList.toggle("manual", s.locked.includes(p));
                     });
                 }
 
@@ -1377,10 +1401,9 @@
                     updateSummary();
                 }
 
-                function render() {
-                    renderPayer();
+                function render(landed = false) {
+                    renderPayer(landed);
                     renderCards();
-                    renderAmounts();
                     updateSummary();
                 }
 
@@ -1389,21 +1412,21 @@
                     recalc();
                     render();
                 });
+                if (stage) stage.onPick(setPayer);
 
                 return {
                     // vuelve a calcular cuando cambia el total
                     refresh() {
                         recalc();
-                        render();
+                        syncInputs();
+                        updateSummary();
                     },
                     // formulario nuevo: quien paga y su selección habitual
                     reset(newPayer = s.payer) {
                         s.payer = newPayer;
                         applyDefaultSelection();
-                        togglePayerMenu(false);
                         recalc();
                         render();
-                        if (onPayerChange) onPayerChange(s.payer);
                     },
                     set({ payer: p, included, amounts, locked }) {
                         s.payer = p;
@@ -1411,21 +1434,103 @@
                         s.amounts = { ...amounts };
                         s.locked = [...locked];
                         s.touched = true;
-                        togglePayerMenu(false);
-                        recalc();
-                        render();
-                    },
-                    // fija lo que le toca a una persona (factura analizada)
-                    fix(person, amount) {
-                        s.included.add(person);
-                        s.amounts[person] = round2(amount);
-                        s.locked = [person];
-                        s.touched = true;
                         recalc();
                         render();
                     },
                     payer: () => s.payer,
                     result,
+                };
+            }
+
+            function payCardHtml(width) {
+                return `<span class="pay-card" role="button" tabindex="0" aria-label="Tarjeta de quien pagó: arrástrala hasta otra persona">${cardSvg(width)}</span>`;
+            }
+
+            // Arrastrar la tarjeta (ratón o dedo) y soltarla sobre cualquier
+            // elemento con data-drop-person dentro de `scope` o del escenario.
+            function makeCardDraggable(card, scope, onDrop) {
+                card.addEventListener("pointerdown", (e) => {
+                    if (e.button !== undefined && e.button !== 0) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const ghost = document.createElement("div");
+                    ghost.className = "pay-card-ghost";
+                    ghost.innerHTML = cardSvg(64);
+                    document.body.appendChild(ghost);
+                    card.style.visibility = "hidden";
+                    let target = null;
+                    const targetAt = (x, y) => {
+                        const el = document.elementFromPoint(x, y);
+                        const t = el && el.closest("[data-drop-person]");
+                        return t && (scope.contains(t) || t.closest("#stage")) ? t : null;
+                    };
+                    const move = (ev) => {
+                        ghost.style.left = `${ev.clientX}px`;
+                        ghost.style.top = `${ev.clientY}px`;
+                        const t = targetAt(ev.clientX, ev.clientY);
+                        if (t !== target) {
+                            if (target) target.classList.remove("drop-target");
+                            if (t) t.classList.add("drop-target");
+                            target = t;
+                        }
+                    };
+                    const up = () => {
+                        window.removeEventListener("pointermove", move);
+                        window.removeEventListener("pointerup", up);
+                        window.removeEventListener("pointercancel", up);
+                        ghost.remove();
+                        card.style.visibility = "";
+                        if (target) {
+                            target.classList.remove("drop-target");
+                            onDrop(target.dataset.dropPerson);
+                        }
+                    };
+                    move(e);
+                    window.addEventListener("pointermove", move);
+                    window.addEventListener("pointerup", up);
+                    window.addEventListener("pointercancel", up);
+                });
+            }
+
+            // Personajes asomados al fondo de la pantalla: se ven hasta los
+            // ojos y, si participan, suben hasta enseñar la cara y las manos.
+            // Quien pagó lleva la tarjeta encima de la cabeza.
+            function createStage() {
+                const el = document.createElement("div");
+                el.id = "stage";
+                el.innerHTML = PEOPLE.map(
+                    (p, i) => `<div class="peeker" data-drop-person="${p}" title="${USERS[p].name}"
+              style="left:${[-1, 31, 63][i]}%; z-index:${[1, 2, 1][i]}; --peek:${USERS[p].peek}; --rise:${USERS[p].rise}; --card-top:${USERS[p].cardTop}">
+              <img src="${USERS[p].img}" alt="${USERS[p].name}">
+            </div>`,
+                ).join("");
+                document.body.appendChild(el);
+                document.body.classList.add("has-stage");
+                let pick = () => {};
+                el.querySelectorAll(".peeker").forEach((pe) =>
+                    pe.addEventListener("click", () => pick(pe.dataset.dropPerson)),
+                );
+                return {
+                    onPick(fn) {
+                        pick = fn;
+                    },
+                    update(payer, included, landed) {
+                        el.querySelectorAll(".peeker").forEach((pe) => {
+                            const p = pe.dataset.dropPerson;
+                            pe.classList.toggle("up", included.has(p) || p === payer);
+                            const old = pe.querySelector(".pay-card");
+                            if (p !== payer) {
+                                if (old) old.remove();
+                                return;
+                            }
+                            if (old && !landed) return;
+                            if (old) old.remove();
+                            pe.insertAdjacentHTML("beforeend", payCardHtml(56));
+                            const card = pe.querySelector(".pay-card");
+                            if (landed) card.classList.add("landed");
+                            makeCardDraggable(card, el, pick);
+                        });
+                    },
                 };
             }
 
@@ -1700,6 +1805,9 @@
                         document.getElementById("expenseDetailSplit"),
                         {
                             payer: record.paidBy,
+                            summaryEl: document.getElementById(
+                                "expenseDetailSummary",
+                            ),
                             getTotal: () =>
                                 parseFloat(
                                     document.getElementById("expenseDetailAmount").value,
@@ -1797,27 +1905,20 @@
                 document.getElementById("switcher").classList.add("hidden");
                 document.getElementById("app").classList.remove("hidden");
 
-                setAvatarImage(
-                    document.getElementById("heroImg"),
-                    document.getElementById("heroFallback"),
-                    currentUser,
-                );
-                document.getElementById("submitBtnText").textContent =
-                    `Agregar gasto de ${nameOf(currentUser)}`;
-                document.getElementById("userMenuName").textContent =
-                    `Entraste como ${nameOf(currentUser)}`;
-                document
-                    .getElementById("logoutLink")
-                    .addEventListener("click", forgetLocalData);
+                document.body.dataset.user = currentUser;
+                const logout = document.getElementById("logoutLink");
+                logout.classList.remove("hidden");
+                logout.classList.add("flex");
+                logout.title = `Cerrar sesión (${nameOf(currentUser)})`;
+                logout.addEventListener("click", forgetLocalData);
                 formSplit = createSplitEditor(
                     document.getElementById("splitSection"),
                     {
                         payer: currentUser,
                         defaultSelection: frequentSelection,
-                        onPayerChange: (p) => {
-                            document.getElementById("submitBtnText").textContent =
-                                `Agregar gasto de ${nameOf(p)}`;
-                        },
+                        summaryEl: document.getElementById("formSummary"),
+                        stage: createStage(),
+                        stepOffset: 2,
                         getTotal: () =>
                             parseFloat(document.getElementById("amount").value),
                     },
@@ -1826,24 +1927,6 @@
                 document
                     .getElementById("amount")
                     .addEventListener("input", () => formSplit.refresh());
-
-                document
-                    .getElementById("heroBtn")
-                    .addEventListener("click", (e) => {
-                        e.stopPropagation();
-                        document
-                            .getElementById("userMenuDropdown")
-                            .classList.toggle("hidden");
-                    });
-                document.addEventListener("click", (e) => {
-                    if (
-                        !document.getElementById("heroWrap").contains(e.target)
-                    ) {
-                        document
-                            .getElementById("userMenuDropdown")
-                            .classList.add("hidden");
-                    }
-                });
 
                 document
                     .getElementById("historyToggle")
@@ -1932,67 +2015,9 @@
                         });
 
                         e.target.reset();
-                        clearReceiptOverride();
                         formSplit.reset(currentUser);
-                        document.getElementById("description").focus();
+                        document.getElementById("amount").focus();
                     });
-
-                document
-                    .getElementById("receiptBtn")
-                    .addEventListener("click", (e) => {
-                        e.stopPropagation();
-                        document
-                            .getElementById("receiptMenu")
-                            .classList.toggle("hidden");
-                    });
-                document.addEventListener("click", (e) => {
-                    if (
-                        !document
-                            .getElementById("receiptBtn")
-                            .parentElement.contains(e.target)
-                    ) {
-                        document
-                            .getElementById("receiptMenu")
-                            .classList.add("hidden");
-                    }
-                });
-                document
-                    .getElementById("receiptTakePhoto")
-                    .addEventListener("click", () => {
-                        document
-                            .getElementById("receiptMenu")
-                            .classList.add("hidden");
-                        document.getElementById("receiptCameraInput").click();
-                    });
-                document
-                    .getElementById("receiptChooseFile")
-                    .addEventListener("click", () => {
-                        document
-                            .getElementById("receiptMenu")
-                            .classList.add("hidden");
-                        document.getElementById("receiptFileInput").click();
-                    });
-                document
-                    .getElementById("receiptCameraInput")
-                    .addEventListener("change", handleReceiptFileSelected);
-                document
-                    .getElementById("receiptFileInput")
-                    .addEventListener("change", handleReceiptFileSelected);
-                document
-                    .getElementById("receiptCancelBtn")
-                    .addEventListener("click", () => {
-                        const receiptOverlayEl = document.getElementById(
-                            "receiptOverlay",
-                        );
-                        receiptOverlayEl.classList.add("hidden");
-                        receiptOverlayEl.classList.remove("flex");
-                    });
-                document
-                    .getElementById("receiptConfirmBtn")
-                    .addEventListener("click", confirmReceiptSelection);
-                document
-                    .getElementById("receiptClearBtn")
-                    .addEventListener("click", clearReceiptOverride);
 
                 document
                     .getElementById("expenseDetailAmount")
@@ -2098,585 +2123,6 @@
 
             function fmtEuro(n) {
                 return `${fmt(n)} €`;
-            }
-
-            function resetReceiptModalState() {
-                document.getElementById("receiptItemsList").innerHTML = "";
-                document
-                    .getElementById("receiptTotals")
-                    .classList.add("hidden");
-                document
-                    .getElementById("receiptConfirmBtn")
-                    .classList.add("hidden");
-                document
-                    .getElementById("receiptTotalMismatchWarning")
-                    .classList.add("hidden");
-                receiptAnalyzedItems = [];
-                receiptAnalyzedTotal = 0;
-                receiptPrintedTotal = null;
-            }
-
-            // The printed total is a cross-check only, never part of the math —
-            // a mismatch usually means a tax/summary line slipped in as a bogus
-            // item, or a real item got missed, and "×" is how to fix either one.
-            function updateReceiptMismatchWarning() {
-                const warning = document.getElementById(
-                    "receiptTotalMismatchWarning",
-                );
-                if (
-                    receiptPrintedTotal != null &&
-                    Math.abs(receiptPrintedTotal - receiptAnalyzedTotal) > 0.05
-                ) {
-                    warning.textContent = `La factura impresa dice ${fmtEuro(receiptPrintedTotal)}, pero los items suman ${fmtEuro(receiptAnalyzedTotal)}. Revisa la lista y borra algún item con "×" si sobra o falta.`;
-                    warning.classList.remove("hidden");
-                } else {
-                    warning.classList.add("hidden");
-                }
-            }
-
-            function removeReceiptItem(index) {
-                receiptAnalyzedItems.splice(index, 1);
-                receiptAnalyzedTotal = receiptAnalyzedItems.reduce(
-                    (sum, item) => sum + item.price,
-                    0,
-                );
-                renderReceiptItems(receiptAnalyzedItems, receiptAnalyzedTotal);
-                updateReceiptMismatchWarning();
-                if (receiptAnalyzedItems.length === 0) {
-                    document
-                        .getElementById("receiptTotals")
-                        .classList.add("hidden");
-                    document
-                        .getElementById("receiptConfirmBtn")
-                        .classList.add("hidden");
-                }
-            }
-
-            async function handleReceiptFileSelected(e) {
-                const file = e.target.files && e.target.files[0];
-                e.target.value = "";
-                if (!file) return;
-
-                const overlay = document.getElementById("receiptOverlay");
-                const status = document.getElementById("receiptStatus");
-
-                resetReceiptModalState();
-                status.textContent = "Leyendo la factura...";
-                overlay.classList.remove("hidden");
-                overlay.classList.add("flex");
-
-                try {
-                    const worker = await getOcrWorker();
-                    const preprocessed = await preprocessReceiptImage(file);
-                    const result = await worker.recognize(preprocessed);
-                    const parsed = parseReceiptText(result.data.text);
-
-                    // console-only diagnostics (no UI) — if a photo still fails,
-                    // check devtools for what OCR actually read off the image.
-                    console.log("[receipt OCR] raw text:\n", result.data.text);
-                    console.log("[receipt OCR] parsed:", parsed);
-
-                    receiptAnalyzedItems = parsed.items;
-                    receiptAnalyzedTotal = parsed.total;
-                    receiptPrintedTotal = parsed.printedTotal;
-                    renderReceiptItems(
-                        receiptAnalyzedItems,
-                        receiptAnalyzedTotal,
-                    );
-
-                    if (parsed.items.length > 0) {
-                        status.textContent =
-                            "Marca los items que te tocan a ti:";
-                        document
-                            .getElementById("receiptTotals")
-                            .classList.remove("hidden");
-                        document
-                            .getElementById("receiptConfirmBtn")
-                            .classList.remove("hidden");
-                        updateReceiptMismatchWarning();
-                    } else {
-                        status.textContent =
-                            "No se detectaron items en la foto. Prueba con más luz y encuadrando solo el recibo.";
-                    }
-                } catch (err) {
-                    console.error(err);
-                    status.textContent = `No se pudo leer la factura: ${err.message}`;
-                }
-            }
-
-            // Lazily created and reused across scans so the OCR language data
-            // (downloaded from the Tesseract.js CDN) is only fetched once per session.
-            let ocrWorkerPromise = null;
-            function getOcrWorker() {
-                if (!ocrWorkerPromise) {
-                    // "best" trained data is much slower to download (~12MB vs ~1MB)
-                    // and slightly slower to run, but meaningfully more accurate on
-                    // degraded print (dot-matrix, worn thermal paper) than the
-                    // "fast" data tesseract.js uses by default — worth it here since
-                    // this only downloads once per session.
-                    ocrWorkerPromise = loadScript(TESSERACT_SRC)
-                        .then(() =>
-                            Tesseract.createWorker("spa", 1, {
-                                langPath: "https://tessdata.projectnaptha.com/4.0.0_best/",
-                            }),
-                        )
-                        .then(async (worker) => {
-                        // receipts are rows of text at various sizes, not a single
-                        // paragraph — PSM 6 reads them line-by-line far more reliably
-                        // than Tesseract's default automatic page segmentation.
-                        await worker.setParameters({
-                            tessedit_pageseg_mode: "6",
-                            preserve_interword_spaces: "1",
-                        });
-                        return worker;
-                    })
-                        .catch((err) => {
-                            // permite reintentar si falló la descarga
-                            ocrWorkerPromise = null;
-                            throw err;
-                        });
-                }
-                return ocrWorkerPromise;
-            }
-
-            // Flattens uneven lighting/shadows and background texture (tablecloth,
-            // watermark) without fully binarizing the image — Tesseract's LSTM
-            // model handles anti-aliased grayscale text better than a hand-rolled
-            // black/white threshold, which tends to turn background texture into
-            // speckle noise that reads as stray punctuation. Each pixel is divided
-            // by its own local background estimate (a heavily blurred copy of the
-            // image), so a pixel close to its surrounding brightness — background,
-            // textured or not — is pushed toward white, while ink strokes (much
-            // darker than their surroundings) stay dark. Also upscales small
-            // photos, since OCR accuracy drops sharply on low-resolution text.
-            function otsuThreshold(histogram, total) {
-                let sum = 0;
-                for (let i = 0; i < 256; i++) sum += i * histogram[i];
-                let sumB = 0;
-                let weightB = 0;
-                let maxVariance = 0;
-                let threshold = 127;
-                for (let i = 0; i < 256; i++) {
-                    weightB += histogram[i];
-                    if (weightB === 0) continue;
-                    const weightF = total - weightB;
-                    if (weightF === 0) break;
-                    sumB += i * histogram[i];
-                    const meanB = sumB / weightB;
-                    const meanF = (sum - sumB) / weightF;
-                    const variance =
-                        weightB * weightF * (meanB - meanF) * (meanB - meanF);
-                    if (variance > maxVariance) {
-                        maxVariance = variance;
-                        threshold = i;
-                    }
-                }
-                return threshold;
-            }
-
-            // Finds the receipt paper within the photo so surrounding background
-            // (table, placemat) is cropped away before OCR — a wide, textured
-            // border around the actual text confuses Tesseract's page segmentation
-            // far more than a plain background does. Works by classifying pixels
-            // bright/dark (paper is reliably lighter than what's under it) and
-            // finding the bounding box of the rows/columns that are mostly bright.
-            function findReceiptBounds(gray, width, height) {
-                const histogram = new Array(256).fill(0);
-                for (let p = 0; p < gray.length; p++) {
-                    histogram[Math.round(gray[p])]++;
-                }
-                const threshold = otsuThreshold(histogram, gray.length);
-
-                const rowBright = new Array(height).fill(0);
-                const colBright = new Array(width).fill(0);
-                for (let y = 0; y < height; y++) {
-                    for (let x = 0; x < width; x++) {
-                        if (gray[y * width + x] > threshold) {
-                            rowBright[y]++;
-                            colBright[x]++;
-                        }
-                    }
-                }
-
-                const rowNeeded = width * 0.35;
-                const colNeeded = height * 0.35;
-
-                let top = 0;
-                while (top < height - 1 && rowBright[top] < rowNeeded) top++;
-                let bottom = height - 1;
-                while (bottom > top && rowBright[bottom] < rowNeeded) bottom--;
-                let left = 0;
-                while (left < width - 1 && colBright[left] < colNeeded) left++;
-                let right = width - 1;
-                while (right > left && colBright[right] < colNeeded) right--;
-
-                // if detection collapsed to a sliver, the paper likely isn't
-                // meaningfully brighter than its background — skip cropping rather
-                // than risk cutting off real content
-                if (
-                    right - left < width * 0.3 ||
-                    bottom - top < height * 0.3
-                ) {
-                    return { left: 0, top: 0, right: width - 1, bottom: height - 1 };
-                }
-
-                const padX = Math.round((right - left) * 0.03);
-                const padY = Math.round((bottom - top) * 0.03);
-                return {
-                    left: Math.max(0, left - padX),
-                    top: Math.max(0, top - padY),
-                    right: Math.min(width - 1, right + padX),
-                    bottom: Math.min(height - 1, bottom + padY),
-                };
-            }
-
-            function preprocessReceiptImage(file) {
-                return new Promise((resolve, reject) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        URL.revokeObjectURL(img.src);
-
-                        // pass 1: downscaled render, just to find where the receipt
-                        // paper is within the frame
-                        const probeLongEdge = 700;
-                        const srcLongEdge = Math.max(
-                            img.naturalWidth,
-                            img.naturalHeight,
-                        );
-                        const probeScale = probeLongEdge / srcLongEdge;
-                        const probeW = Math.max(
-                            1,
-                            Math.round(img.naturalWidth * probeScale),
-                        );
-                        const probeH = Math.max(
-                            1,
-                            Math.round(img.naturalHeight * probeScale),
-                        );
-                        const probeCanvas = document.createElement("canvas");
-                        probeCanvas.width = probeW;
-                        probeCanvas.height = probeH;
-                        const probeCtx = probeCanvas.getContext("2d");
-                        probeCtx.drawImage(img, 0, 0, probeW, probeH);
-                        const probeData = probeCtx.getImageData(
-                            0,
-                            0,
-                            probeW,
-                            probeH,
-                        ).data;
-                        const probeGray = new Float32Array(probeW * probeH);
-                        for (
-                            let i = 0, p = 0;
-                            i < probeData.length;
-                            i += 4, p++
-                        ) {
-                            probeGray[p] =
-                                0.299 * probeData[i] +
-                                0.587 * probeData[i + 1] +
-                                0.114 * probeData[i + 2];
-                        }
-                        const bounds = findReceiptBounds(
-                            probeGray,
-                            probeW,
-                            probeH,
-                        );
-                        const srcLeft = Math.round(bounds.left / probeScale);
-                        const srcTop = Math.round(bounds.top / probeScale);
-                        const srcRight = Math.round(bounds.right / probeScale);
-                        const srcBottom = Math.round(
-                            bounds.bottom / probeScale,
-                        );
-                        const srcCropW = srcRight - srcLeft;
-                        const srcCropH = srcBottom - srcTop;
-
-                        // pass 2: render just the cropped receipt region at full
-                        // working resolution
-                        const longEdge = Math.max(srcCropW, srcCropH);
-                        const targetLongEdge =
-                            longEdge < 1200 ? 1600 : Math.min(longEdge, 2200);
-                        const scale = targetLongEdge / longEdge;
-                        let width = Math.round(srcCropW * scale);
-                        let height = Math.round(srcCropH * scale);
-
-                        const canvas = document.createElement("canvas");
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext("2d");
-                        ctx.drawImage(
-                            img,
-                            srcLeft,
-                            srcTop,
-                            srcCropW,
-                            srcCropH,
-                            0,
-                            0,
-                            width,
-                            height,
-                        );
-
-                        const imageData = ctx.getImageData(
-                            0,
-                            0,
-                            width,
-                            height,
-                        );
-                        const data = imageData.data;
-                        const gray = new Float32Array(width * height);
-                        const grayCanvas = document.createElement("canvas");
-                        grayCanvas.width = width;
-                        grayCanvas.height = height;
-                        const grayCtx = grayCanvas.getContext("2d");
-                        const grayImageData = grayCtx.createImageData(
-                            width,
-                            height,
-                        );
-                        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-                            const v =
-                                0.299 * data[i] +
-                                0.587 * data[i + 1] +
-                                0.114 * data[i + 2];
-                            gray[p] = v;
-                            grayImageData.data[p * 4] = v;
-                            grayImageData.data[p * 4 + 1] = v;
-                            grayImageData.data[p * 4 + 2] = v;
-                            grayImageData.data[p * 4 + 3] = 255;
-                        }
-                        grayCtx.putImageData(grayImageData, 0, 0);
-
-                        // shrink-then-enlarge the grayscale copy as a cheap blur —
-                        // this approximates each pixel's local background brightness
-                        const blurScale = 32;
-                        const smallW = Math.max(
-                            1,
-                            Math.round(width / blurScale),
-                        );
-                        const smallH = Math.max(
-                            1,
-                            Math.round(height / blurScale),
-                        );
-                        const smallCanvas = document.createElement("canvas");
-                        smallCanvas.width = smallW;
-                        smallCanvas.height = smallH;
-                        smallCanvas
-                            .getContext("2d")
-                            .drawImage(grayCanvas, 0, 0, smallW, smallH);
-
-                        const blurCanvas = document.createElement("canvas");
-                        blurCanvas.width = width;
-                        blurCanvas.height = height;
-                        const blurCtx = blurCanvas.getContext("2d");
-                        blurCtx.imageSmoothingEnabled = true;
-                        blurCtx.drawImage(smallCanvas, 0, 0, width, height);
-                        const blurData = blurCtx.getImageData(
-                            0,
-                            0,
-                            width,
-                            height,
-                        ).data;
-
-                        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-                            const localBackground = Math.max(
-                                blurData[p * 4],
-                                1,
-                            );
-                            const value = Math.min(
-                                255,
-                                Math.round(
-                                    (gray[p] / localBackground) * 255,
-                                ),
-                            );
-                            data[i] = data[i + 1] = data[i + 2] = value;
-                        }
-                        ctx.putImageData(imageData, 0, 0);
-
-                        canvas.toBlob((blob) => resolve(blob), "image/png");
-                    };
-                    img.onerror = reject;
-                    img.src = URL.createObjectURL(file);
-                });
-            }
-
-            // OCR on dot-matrix/thermal receipts routinely confuses visually similar
-            // characters. Only applied to the small trailing token already matched
-            // as a price shape — never to the item name — so it can't corrupt text.
-            function normalizeOcrDigits(token) {
-                return token
-                    .replace(/[Oo]/g, "0")
-                    .replace(/[lI]/g, "1")
-                    .replace(/[Ss]/g, "5")
-                    .replace(/B/g, "8");
-            }
-
-            // Heuristic line-based parser: a receipt line is treated as an item
-            // when it ends in a price-looking token. No AI involved — this runs
-            // entirely on-device against the raw OCR text.
-            function parseReceiptText(text) {
-                // NOT anchored to the end of the line: a partially-cropped photo
-                // routinely leaves a sliver of background down one edge, which
-                // Tesseract reads as stray characters trailing every real line —
-                // anchoring to "$" would silently drop almost every item. Instead,
-                // take the LAST price-shaped token on the line and ignore anything
-                // after it.
-                const priceTokenRegex =
-                    /([0-9OolISBs]{1,4}[.,][0-9OolISBs]{2})/g;
-                const skipWordsRegex =
-                    /\b(iva|base|cuota|imponible|impuestos?|cambio|efectivo|tarjeta|subtotal|nif|cif|ticket|factura|fecha|hora|caja|gracias|descuento)\b/i;
-
-                const lines = text
-                    .split("\n")
-                    .map((l) => l.trim())
-                    .filter(Boolean);
-
-                const items = [];
-                let detectedTotal = null;
-
-                for (const line of lines) {
-                    const matches = [...line.matchAll(priceTokenRegex)];
-                    if (matches.length === 0) continue;
-                    const match = matches[matches.length - 1];
-
-                    const normalized = normalizeOcrDigits(
-                        match[1],
-                    ).replace(",", ".");
-                    const price = parseFloat(normalized);
-                    if (!price || price <= 0) continue;
-
-                    const name = line
-                        .slice(0, match.index)
-                        .trim()
-                        .replace(/[.\-\s]+$/, "");
-
-                    // a bare currency symbol (or nothing) before the number usually
-                    // means this line is the receipt's grand total, not a line item
-                    // — e.g. "€    58,50" printed on its own row.
-                    const looksLikeTotalMarker = /^[€$\-~=_.]{0,3}$/.test(
-                        name,
-                    );
-                    const looksLikeTotalWord =
-                        /\btotal\b/i.test(name) &&
-                        !/\bsub\s*total\b/i.test(name);
-
-                    if (looksLikeTotalMarker || looksLikeTotalWord) {
-                        // keep the largest total-looking value found — receipts
-                        // often print several ("Base", "Cuota", then the real
-                        // grand total further down), and the grand total is
-                        // reliably the biggest of the bunch.
-                        if (detectedTotal === null || price > detectedTotal) {
-                            detectedTotal = price;
-                        }
-                        continue;
-                    }
-
-                    if (!name) continue;
-                    if (skipWordsRegex.test(name)) continue;
-
-                    items.push({ name, price });
-                }
-
-                // The total used for the math is always the sum of the items
-                // actually shown in the list, never the receipt's own printed
-                // total line — OCR can lose or misread an item, and a total that
-                // doesn't match what's selectable would let "te toca pagar"
-                // exceed "total de la factura", which makes no sense.
-                // printedTotal is returned separately purely so the caller can
-                // flag a mismatch for the user to go fix (delete a bogus/duplicate
-                // item) — it's never used in the actual calculation.
-                const sum = items.reduce((s, it) => s + it.price, 0);
-
-                return { items, total: sum, printedTotal: detectedTotal };
-            }
-
-            function renderReceiptItems(items, total) {
-                const list = document.getElementById("receiptItemsList");
-                const checkedIndexes = new Set(
-                    Array.from(
-                        list.querySelectorAll(".receiptItemCheckbox:checked"),
-                    ).map((cb) => Number(cb.dataset.index)),
-                );
-                list.innerHTML = "";
-                items.forEach((item, index) => {
-                    const li = document.createElement("li");
-                    li.className = "flex items-center gap-3 py-2";
-                    li.innerHTML = `
-            <input type="checkbox" class="receiptItemCheckbox w-4 h-4 rounded border-outline text-gblue shrink-0" data-index="${index}" ${checkedIndexes.has(index) ? "checked" : ""}>
-            <span class="flex-1 text-sm text-onsurface truncate">${item.name}</span>
-            <span class="text-sm text-onsurfaceVariant shrink-0">${fmtEuro(item.price)}</span>
-            <button type="button" class="receiptItemRemoveBtn material-symbols-outlined text-onsurfaceVariant hover:text-gred transition shrink-0" style="font-size:18px" data-index="${index}">close</button>`;
-                    list.appendChild(li);
-                });
-                document.getElementById("receiptTotalText").textContent =
-                    fmtEuro(total);
-                list.querySelectorAll(".receiptItemCheckbox").forEach((cb) =>
-                    cb.addEventListener("change", () =>
-                        recomputeReceiptMine(items),
-                    ),
-                );
-                list.querySelectorAll(".receiptItemRemoveBtn").forEach((btn) =>
-                    btn.addEventListener("click", () =>
-                        removeReceiptItem(Number(btn.dataset.index)),
-                    ),
-                );
-                hydrateIcons(list);
-                recomputeReceiptMine(items);
-            }
-
-            function recomputeReceiptMine(items) {
-                const checkboxes = document.querySelectorAll(
-                    ".receiptItemCheckbox:checked",
-                );
-                let mine = 0;
-                checkboxes.forEach((cb) => {
-                    mine += items[Number(cb.dataset.index)].price;
-                });
-                document.getElementById("receiptMineText").textContent =
-                    fmtEuro(mine);
-            }
-
-            function confirmReceiptSelection() {
-                if (!receiptAnalyzedItems || receiptAnalyzedItems.length === 0)
-                    return;
-                const total = receiptAnalyzedTotal;
-                const checkedIndexes = Array.from(
-                    document.querySelectorAll(".receiptItemCheckbox:checked"),
-                ).map((cb) => Number(cb.dataset.index));
-                const mine = checkedIndexes.reduce(
-                    (sum, i) => sum + receiptAnalyzedItems[i].price,
-                    0,
-                );
-                const debt = total - mine;
-
-                receiptOverride = { total, mine, debt };
-
-                document.getElementById("amount").value = total.toFixed(2);
-                formSplit.fix(currentUser, mine);
-
-                const banner = document.getElementById(
-                    "receiptAppliedBanner",
-                );
-                document.getElementById("receiptAppliedText").innerHTML = `
-          <span class="material-symbols-outlined" style="font-size:16px">receipt_long</span>
-          Factura: total ${fmtEuro(total)}, te toca ${fmtEuro(mine)}`;
-                hydrateIcons(banner);
-                banner.classList.remove("hidden");
-                banner.classList.add("flex");
-
-                document
-                    .getElementById("receiptOverlay")
-                    .classList.add("hidden");
-                document
-                    .getElementById("receiptOverlay")
-                    .classList.remove("flex");
-            }
-
-            function clearReceiptOverride() {
-                receiptOverride = null;
-                receiptAnalyzedItems = [];
-                receiptAnalyzedTotal = 0;
-                const banner = document.getElementById(
-                    "receiptAppliedBanner",
-                );
-                banner.classList.add("hidden");
-                banner.classList.remove("flex");
-                if (formSplit) formSplit.reset();
             }
 
             let hideTimeout = null;

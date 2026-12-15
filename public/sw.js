@@ -8,6 +8,9 @@ const APP_SHELL = [
   './assets/angel.webp',
   './assets/nelson.webp',
   './assets/anais.webp',
+  './assets/title-padrino.webp',
+  './assets/title-papi.webp',
+  './assets/title-bruja.webp',
   './fonts/roboto-400.woff2',
   './fonts/roboto-500.woff2',
   './fonts/roboto-700.woff2'

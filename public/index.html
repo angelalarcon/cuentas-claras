@@ -1280,8 +1280,22 @@
                         shares[p] = round2(s.amounts[p]);
                         debt += shares[p];
                     }
-                    if (!Object.keys(shares).length)
-                        return { error: "Solo participa quien pagó: nadie debería nada." };
+                    // Quien pagó se queda con todo y los demás ponen 0: los
+                    // demás le deben el 100% (a partes iguales si son varios).
+                    // Ej.: total 100, Nelson pagó y puso 100, Anaís puso 0 →
+                    // Anaís le debe 100 a Nelson.
+                    if (!Object.keys(shares).length) {
+                        const debtors = people.filter((p) => p !== s.payer);
+                        if (!debtors.length)
+                            return { error: "Solo participa quien pagó: nadie debería nada." };
+                        const cents = toCents(total);
+                        const base = Math.floor(cents / debtors.length);
+                        const extra = cents - base * debtors.length;
+                        debtors.forEach((p, i) => {
+                            shares[p] = (base + (i < extra ? 1 : 0)) / 100;
+                        });
+                        debt = round2(total);
+                    }
                     const amounts = {};
                     for (const p of people) amounts[p] = round2(s.amounts[p]);
                     return { shares, debt: round2(debt), amounts, payer: s.payer };

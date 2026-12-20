@@ -872,15 +872,33 @@
             }
 
             // API propia en Cloudflare (Worker + D1), mismo dominio que la página.
+            // Si la red falla (cobertura del móvil), reintenta: todas las
+            // escrituras son idempotentes (el gasto lleva su propio id), así
+            // que repetir la petición nunca duplica nada.
             async function api(path, { method = "GET", body } = {}) {
-                const res = await fetch(`/api/records${path}`, {
-                    method,
-                    headers: body ? { "content-type": "application/json" } : {},
-                    body: body ? JSON.stringify(body) : undefined,
-                });
+                let res;
+                for (let attempt = 0; ; attempt++) {
+                    try {
+                        res = await fetch(`/api/records${path}`, {
+                            method,
+                            headers: body ? { "content-type": "application/json" } : {},
+                            body: body ? JSON.stringify(body) : undefined,
+                        });
+                        if (res.status < 500 || attempt >= 2) break;
+                    } catch (err) {
+                        if (attempt >= 2) {
+                            const e = new Error("sin conexión");
+                            e.network = true;
+                            throw e;
+                        }
+                    }
+                    await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
+                }
                 if (res.status === 401) {
                     sessionLost();
-                    throw new Error("sin sesión");
+                    const e = new Error("sin sesión");
+                    e.sessionLost = true;
+                    throw e;
                 }
                 if (!res.ok) {
                     let message = `HTTP ${res.status}`;
@@ -890,6 +908,16 @@
                     throw new Error(message);
                 }
                 return res.status === 204 ? null : res.json();
+            }
+
+            // Avisa del fallo con el motivo real (antes siempre decía
+            // "revisa tu conexión", aunque el problema fuera otro).
+            function alertApiError(what, err) {
+                if (err && err.sessionLost) return; // ya se está yendo al login
+                if (err && err.network)
+                    alert(`${what}. Parece que no hay conexión: inténtalo de nuevo.`);
+                else
+                    alert(`${what}. Motivo: ${(err && err.message) || "desconocido"}.`);
             }
 
             // copia local del historial: se pinta al instante al abrir la app y
@@ -1744,7 +1772,7 @@
                     await api(`/${encodeURIComponent(id)}`, { method: "DELETE" });
                 } catch (err) {
                     console.error(err);
-                    alert("No se pudo borrar. Revisa tu conexión e inténtalo de nuevo.");
+                    alertApiError("No se pudo borrar", err);
                     return;
                 }
                 applyLocalChange({ removeId: id });
@@ -1889,7 +1917,7 @@
                     });
                 } catch (err) {
                     console.error(err);
-                    alert("No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.");
+                    alertApiError("No se pudo guardar", err);
                     return;
                 }
 
@@ -1994,7 +2022,7 @@
                                     return true;
                                 } catch (err) {
                                     console.error(err);
-                                    alert("No se pudo guardar el gasto. Revisa tu conexión e inténtalo de nuevo.");
+                                    alertApiError("No se pudo guardar el gasto", err);
                                     return false;
                                 }
                             },
@@ -2092,7 +2120,7 @@
                     });
                 } catch (err) {
                     console.error(err);
-                    alert("No se pudo registrar la liquidación. Revisa tu conexión e inténtalo de nuevo.");
+                    alertApiError("No se pudo registrar la liquidación", err);
                     return;
                 }
 
